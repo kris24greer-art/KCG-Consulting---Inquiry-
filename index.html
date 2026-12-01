@@ -1816,7 +1816,7 @@
         qrcodeContainer.innerHTML = '';
         if (window.QRCode) {
           new window.QRCode(qrcodeContainer, {
-            text: urlText || 'https://kcgconsulting.com/inquiry',
+            text: urlText || 'https://kris24greer-art.github.io/KCG-Consulting---Inquiry/',
             width: 168, height: 168, colorDark: '#263A29', colorLight: '#FFFFFF',
             correctLevel: window.QRCode.CorrectLevel.M
           });
@@ -2124,17 +2124,27 @@
         showToast('Client profile created!', 'success');
       });
 
+      const DEFAULT_INQUIRY_URL = 'https://kris24greer-art.github.io/KCG-Consulting---Inquiry/';
+      const SHARE_URL_KEY = 'kcg_consulting_share_url_v1';
+
       btnOpenShare.addEventListener('click', () => {
         if (!shareUrlInput.value) {
-          const href = window.location.href;
-          shareUrlInput.value = href.startsWith('http') ? href.replace(/[^/]*$/, 'kcg-inquiry-form.html') : 'https://kcgconsulting.com/inquiry';
+          try {
+            shareUrlInput.value = localStorage.getItem(SHARE_URL_KEY) || DEFAULT_INQUIRY_URL;
+          } catch (e) {
+            shareUrlInput.value = DEFAULT_INQUIRY_URL;
+          }
         }
         renderQrCode(shareUrlInput.value.trim());
         shareModal.classList.remove('hidden');
         shareModal.classList.add('flex');
       });
       shareModalClose.addEventListener('click', () => { shareModal.classList.add('hidden'); shareModal.classList.remove('flex'); });
-      shareUrlInput.addEventListener('input', () => renderQrCode(shareUrlInput.value.trim()));
+      shareUrlInput.addEventListener('input', () => {
+        const v = shareUrlInput.value.trim();
+        try { localStorage.setItem(SHARE_URL_KEY, v); } catch (e) {}
+        renderQrCode(v);
+      });
       btnCopyLink.addEventListener('click', () => {
         const v = shareUrlInput.value.trim();
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => showToast('Link copied!', 'success'));
