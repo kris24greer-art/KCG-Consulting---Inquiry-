@@ -80,11 +80,18 @@
     .edit-mode-tile.dragging {
       opacity: 0.45;
     }
+    .pnw-sketch-bg {
+      background-color: #F5F4EF;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' fill='none'%3E%3Cpath d='M-20 680 L180 420 L310 580 L430 460 L610 680' stroke='%23263A29' stroke-opacity='0.06' stroke-width='2.5'/%3E%3Cpath d='M720 680 L910 380 L1060 540 L1160 440 L1240 680' stroke='%23263A29' stroke-opacity='0.06' stroke-width='2.5'/%3E%3Cpath d='M65 680 V510 M40 630 L65 560 L90 630 M45 585 L65 525 L85 585' stroke='%23263A29' stroke-opacity='0.07' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M1135 680 V490 M1105 620 L1135 540 L1165 620 M1112 570 L1135 505 L1158 570' stroke='%23263A29' stroke-opacity='0.07' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: bottom center;
+      background-attachment: fixed;
+    }
   </style>
 <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon.svg" />
 </head>
-<body class="text-stone-900 min-h-screen antialiased flex flex-col">
+<body class="pnw-sketch-bg text-stone-900 min-h-screen antialiased flex flex-col">
   <!-- 2.5s Mountain Intro Splash Screen -->
   <div
     id="intro-splash"
@@ -102,42 +109,74 @@
     </div>
   </div>
 
-  <!-- Top Navigation -->
-  <header class="pnw-header-bg text-white border-b border-[#1A281C] sticky top-0 z-30 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- Cascade Sunset Header with Page Switcher -->
+  <header class="relative overflow-hidden pnw-header-bg text-white border-b border-[#1A281C] sticky top-0 z-30 shadow-sm">
+    <!-- Subtle Cascade Sunset SVG Backdrop -->
+    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-35" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 120" fill="none" aria-hidden="true">
+      <circle cx="620" cy="88" r="46" fill="#D95D24" opacity="0.75" />
+      <path d="M0 120 L180 56 L300 92 L460 44 L610 98 L770 34 L940 88 L1080 52 L1200 100 L1200 120 Z" fill="#18261A" />
+      <path d="M220 120 L380 68 L510 102 L680 64 L850 106 L1020 70 L1200 120 Z" fill="#263A29" opacity="0.85" />
+    </svg>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#D95D24] text-white flex items-center justify-center shrink-0 shadow-sm border border-white/15">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 19h18" />
-            <path d="M5 19l5-9 3 5 3-6 5 10" />
-            <path d="M12 4v2" />
+        <!-- KCG Geometric Mountain & Roofline Badge -->
+        <div class="w-10 h-10 rounded-xl bg-[#F5F4EF] p-1 shrink-0 shadow-sm border border-white/25 flex items-center justify-center">
+          <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M8 54V24L32 8L56 24V54H8Z" stroke="#263A29" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M12 28L32 14L52 28" stroke="#D95D24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 52L28 28L36 40L44 30L52 52" stroke="#263A29" stroke-width="3.5" stroke-linejoin="round"/>
+            <polygon points="14,52 24,52 19,42" fill="#D95D24"/>
+            <polygon points="40,52 52,52 46,40" fill="#D95D24"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
-            KCG Consulting — Owner Hub
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+            KCG CONSULTING
           </h1>
-          <p class="text-xs text-stone-300 hidden sm:block">Southern Oregon Lead Profiles, Outreach &amp; Job Tracker</p>
+          <p class="text-[11px] uppercase tracking-widest text-[#FDBA74] hidden sm:block">Southern Oregon · Owner Suite</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Page Switcher: Owner Hub vs Lead Retrieval -->
+      <nav class="flex items-center bg-black/30 p-1 rounded-xl border border-white/15" aria-label="Workspace Pages">
+        <button
+          id="nav-page-hub"
+          type="button"
+          class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#D95D24] text-white shadow-sm transition flex items-center gap-1.5"
+        >
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+          <span>Owner Hub</span>
+        </button>
+        <button
+          id="nav-page-retrieval"
+          type="button"
+          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-stone-200 hover:text-white transition flex items-center gap-1.5"
+        >
+          <i data-lucide="phone-forwarded" class="w-3.5 h-3.5"></i>
+          <span>Lead Retrieval</span>
+          <span id="retrieval-nav-badge" class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-white/20 text-white">0</span>
+        </button>
+      </nav>
+
+      <!-- Owner Hub Action Buttons -->
+      <div id="hub-header-actions" class="flex items-center gap-2 shrink-0">
         <button
           id="btn-toggle-edit-layout"
           type="button"
-          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
+          class="px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
           title="Add, remove, or reorder dashboard tiles"
         >
           <i data-lucide="layout-grid" class="w-4 h-4 text-[#FDBA74]"></i>
-          <span class="hidden md:inline">Edit Layout</span>
+          <span class="hidden lg:inline">Edit Layout</span>
         </button>
         <button
           id="btn-open-share"
           type="button"
-          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
+          class="px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
         >
           <i data-lucide="qr-code" class="w-4 h-4 text-[#FDBA74]"></i>
-          <span class="hidden sm:inline">Share Client Form</span>
+          <span class="hidden lg:inline">Share Form</span>
         </button>
         <button
           id="btn-add-lead"
@@ -186,7 +225,8 @@
   </div>
 
   <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-5">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+    <div id="page-owner-hub" class="space-y-5">
     <!-- Toast Notification -->
     <div
       id="toast"
@@ -574,6 +614,196 @@
           </button>
         </div>
       </section>
+    </div>
+    </div>
+
+    <!-- PAGE 2: LEAD RETRIEVAL (Split-Screen Dialer & Bulk Importer) -->
+    <div id="page-lead-retrieval" class="hidden space-y-5">
+      <!-- Bulk Paste Emails / Import CSV Bar -->
+      <section class="bg-white/95 backdrop-blur-xs rounded-xl border border-stone-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-stone-900">Bulk Paste Emails / Import CRM CSV (30–90 Old Leads)</h2>
+            <p class="text-xs text-stone-500">Paste raw email threads, contact lines (Name, Phone, Email), or upload a CSV file to build your call list instantly.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="px-3 py-1.5 text-xs font-medium text-[#2D4531] bg-[#F5F4EF] hover:bg-stone-200/70 border border-stone-300 rounded-lg cursor-pointer transition flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-[#D95D24]"></i>
+              <span>Upload CSV</span>
+              <input id="retrieval-csv-input" type="file" accept=".csv,.txt" class="sr-only" />
+            </label>
+            <button
+              id="btn-retrieval-clear"
+              type="button"
+              class="px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition"
+            >
+              Clear List
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <textarea
+            id="retrieval-bulk-input"
+            rows="2"
+            placeholder="Paste 30–90 old leads from emails or CRM here (e.g. Sarah Connor, (541) 555-3850, sarah@example.com)..."
+            class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-lg border border-stone-300 bg-[#F9F8F4] text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          ></textarea>
+          <button
+            id="btn-retrieval-import"
+            type="button"
+            class="px-5 py-2.5 text-sm font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg shadow-sm transition shrink-0 flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="list-plus" class="w-4 h-4"></i>
+            <span>Import Leads</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Split-Screen Workspace: Left Contact List + Right Active Lead Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Scrollable Lead List -->
+        <section class="lg:col-span-7 bg-white/95 rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-stone-200 bg-[#F9F8F4] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-semibold text-stone-900">All Leads (<span id="retrieval-total-count">0</span>)</h3>
+              <select
+                id="retrieval-status-filter"
+                aria-label="Filter retrieval leads by status"
+                class="px-2 py-1 text-xs rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+              >
+                <option value="all">All Statuses</option>
+                <option value="New">New</option>
+                <option value="No Answer">No Answer</option>
+                <option value="Cold">Cold</option>
+                <option value="Follow-Up">Follow-Up</option>
+                <option value="Converted">Converted</option>
+              </select>
+            </div>
+            <div class="relative w-full sm:w-52">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="retrieval-search"
+                type="text"
+                placeholder="Search list..."
+                class="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+              />
+            </div>
+          </div>
+
+          <div id="retrieval-list" class="divide-y divide-stone-100 max-h-[540px] overflow-y-auto"></div>
+        </section>
+
+        <!-- Right: Active Lead Card -->
+        <section class="lg:col-span-5 bg-white/95 rounded-xl border border-stone-200 shadow-sm p-5 space-y-4 sticky top-20">
+          <div id="retrieval-empty-active" class="hidden py-10 text-center text-xs text-stone-500">
+            Select a lead from the list or paste old leads above to start contacting.
+          </div>
+
+          <div id="retrieval-active-card" class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#D95D24]">Active Lead</p>
+                <h3 id="ret-active-title" class="text-lg font-bold text-stone-900">Select a Lead</h3>
+              </div>
+              <select
+                id="ret-active-status"
+                aria-label="Active lead status"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-stone-300 bg-[#F9F8F4] text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+              >
+                <option value="New">New</option>
+                <option value="No Answer">No Answer</option>
+                <option value="Cold">Cold</option>
+                <option value="Follow-Up">Follow-Up</option>
+                <option value="Converted">Converted</option>
+              </select>
+            </div>
+
+            <!-- 1-Tap Call / Text / Email -->
+            <div class="grid grid-cols-3 gap-2">
+              <a
+                id="ret-btn-call"
+                href="#"
+                class="py-2 px-3 rounded-lg border border-[#D95D24] text-[#D95D24] hover:bg-[#FFF7F2] text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                <span>Call</span>
+              </a>
+              <a
+                id="ret-btn-text"
+                href="#"
+                class="py-2 px-3 rounded-lg border border-[#2D4531] text-[#2D4531] hover:bg-[#F5F4EF] text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                <span>Text</span>
+              </a>
+              <a
+                id="ret-btn-email"
+                href="#"
+                class="py-2 px-3 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                <span>Email</span>
+              </a>
+            </div>
+
+            <!-- Contact Info Fields -->
+            <div class="space-y-2.5 text-sm border-t border-stone-100 pt-3">
+              <div class="grid grid-cols-3 items-center gap-2">
+                <label for="ret-field-name" class="text-xs font-medium text-stone-500">Name</label>
+                <input id="ret-field-name" type="text" class="col-span-2 px-2.5 py-1 text-xs rounded border border-stone-200 bg-[#F9F8F4] font-medium text-stone-900" />
+              </div>
+              <div class="grid grid-cols-3 items-center gap-2">
+                <label for="ret-field-company" class="text-xs font-medium text-stone-500">Source / Co.</label>
+                <input id="ret-field-company" type="text" placeholder="Old email / CRM" class="col-span-2 px-2.5 py-1 text-xs rounded border border-stone-200 bg-[#F9F8F4] text-stone-800" />
+              </div>
+              <div class="grid grid-cols-3 items-center gap-2">
+                <label for="ret-field-phone" class="text-xs font-medium text-stone-500">Phone</label>
+                <input id="ret-field-phone" type="tel" class="col-span-2 px-2.5 py-1 text-xs rounded border border-stone-200 bg-[#F9F8F4] text-stone-800" />
+              </div>
+              <div class="grid grid-cols-3 items-center gap-2">
+                <label for="ret-field-email" class="text-xs font-medium text-stone-500">Email</label>
+                <input id="ret-field-email" type="email" class="col-span-2 px-2.5 py-1 text-xs rounded border border-stone-200 bg-[#F9F8F4] text-stone-800" />
+              </div>
+              <div class="grid grid-cols-3 items-center gap-2">
+                <span class="text-xs font-medium text-stone-500">Last Contact</span>
+                <span id="ret-last-contacted" class="col-span-2 text-xs text-stone-600">Never contacted</span>
+              </div>
+            </div>
+
+            <!-- Notes & Interaction History -->
+            <div class="space-y-2 border-t border-stone-100 pt-3">
+              <label for="ret-field-notes" class="block text-xs font-medium text-stone-500">Notes</label>
+              <textarea
+                id="ret-field-notes"
+                rows="2"
+                placeholder="Add call notes, past project context, or callback window..."
+                class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-[#F9F8F4] text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+              ></textarea>
+              <div id="ret-history-list" class="space-y-1 max-h-28 overflow-y-auto text-[11px] text-stone-500"></div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="flex items-center justify-between gap-2 border-t border-stone-100 pt-3">
+              <button
+                id="ret-btn-delete"
+                type="button"
+                class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition"
+              >
+                Remove
+              </button>
+              <button
+                id="ret-btn-convert"
+                type="button"
+                class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg shadow-sm transition flex items-center gap-1.5"
+              >
+                <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                <span>Convert to Deal</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -2273,6 +2503,332 @@
         if (e.key === STORAGE_KEY) { leads = loadLeads(); renderDashboard(); }
       });
 
+      // ==========================================
+      // LEAD RETRIEVAL PAGE LOGIC
+      // ==========================================
+      const RETRIEVAL_KEY = 'kcg_consulting_retrieval_leads_v1';
+      const SAMPLE_RETRIEVAL = [
+        { id: 'ret-1', name: 'Sarah Connor', company: '2024 Email Archive', phone: '(541) 555-3850', email: 'sarah.c@valleyhome.com', status: 'New', lastContacted: '', notes: 'Asked about kitchen electrical rough-in last spring.', history: [] },
+        { id: 'ret-2', name: 'John Gannes', company: 'Old CRM Export', phone: '(541) 555-7210', email: 'john.gannes@roguebuild.com', status: 'No Answer', lastContacted: '2 days ago', notes: 'Left voicemail regarding HVAC replacement.', history: ['Called — no answer'] },
+        { id: 'ret-3', name: 'Elena Miller', company: '2024 Email Archive', phone: '(541) 555-2834', email: 'elena.m@ashlandcraft.org', status: 'Cold', lastContacted: '', notes: 'Bathroom remodel inquiry from last fall.', history: [] }
+      ];
+
+      function loadRetrievalLeads() {
+        try {
+          const raw = localStorage.getItem(RETRIEVAL_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        saveRetrievalLeads(SAMPLE_RETRIEVAL);
+        return [...SAMPLE_RETRIEVAL];
+      }
+
+      function saveRetrievalLeads(list) {
+        try { localStorage.setItem(RETRIEVAL_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      let retrievalLeads = loadRetrievalLeads();
+      let activeRetrievalId = retrievalLeads[0] ? retrievalLeads[0].id : null;
+
+      const navPageHub = document.getElementById('nav-page-hub');
+      const navPageRetrieval = document.getElementById('nav-page-retrieval');
+      const retrievalNavBadge = document.getElementById('retrieval-nav-badge');
+      const hubHeaderActions = document.getElementById('hub-header-actions');
+      const pageOwnerHub = document.getElementById('page-owner-hub');
+      const pageLeadRetrieval = document.getElementById('page-lead-retrieval');
+
+      const retrievalBulkInput = document.getElementById('retrieval-bulk-input');
+      const retrievalCsvInput = document.getElementById('retrieval-csv-input');
+      const btnRetrievalImport = document.getElementById('btn-retrieval-import');
+      const btnRetrievalClear = document.getElementById('btn-retrieval-clear');
+      const retrievalTotalCount = document.getElementById('retrieval-total-count');
+      const retrievalStatusFilter = document.getElementById('retrieval-status-filter');
+      const retrievalSearch = document.getElementById('retrieval-search');
+      const retrievalListEl = document.getElementById('retrieval-list');
+
+      const retrievalEmptyActive = document.getElementById('retrieval-empty-active');
+      const retrievalActiveCard = document.getElementById('retrieval-active-card');
+      const retActiveTitle = document.getElementById('ret-active-title');
+      const retActiveStatus = document.getElementById('ret-active-status');
+      const retBtnCall = document.getElementById('ret-btn-call');
+      const retBtnText = document.getElementById('ret-btn-text');
+      const retBtnEmail = document.getElementById('ret-btn-email');
+      const retFieldName = document.getElementById('ret-field-name');
+      const retFieldCompany = document.getElementById('ret-field-company');
+      const retFieldPhone = document.getElementById('ret-field-phone');
+      const retFieldEmail = document.getElementById('ret-field-email');
+      const retLastContacted = document.getElementById('ret-last-contacted');
+      const retFieldNotes = document.getElementById('ret-field-notes');
+      const retHistoryList = document.getElementById('ret-history-list');
+      const retBtnDelete = document.getElementById('ret-btn-delete');
+      const retBtnConvert = document.getElementById('ret-btn-convert');
+
+      function switchPage(page) {
+        const isHub = page === 'hub';
+        pageOwnerHub.classList.toggle('hidden', !isHub);
+        pageLeadRetrieval.classList.toggle('hidden', isHub);
+        hubHeaderActions.classList.toggle('hidden', !isHub);
+        if (editMode && !isHub) { editMode = false; applyLayout(); }
+
+        navPageHub.className = isHub
+          ? 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#D95D24] text-white shadow-sm transition flex items-center gap-1.5'
+          : 'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-stone-200 hover:text-white transition flex items-center gap-1.5';
+        navPageRetrieval.className = !isHub
+          ? 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#D95D24] text-white shadow-sm transition flex items-center gap-1.5'
+          : 'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-stone-200 hover:text-white transition flex items-center gap-1.5';
+
+        if (!isHub) renderRetrieval();
+        refreshIcons();
+      }
+
+      navPageHub.addEventListener('click', () => switchPage('hub'));
+      navPageRetrieval.addEventListener('click', () => switchPage('retrieval'));
+
+      function retStatusBadge(status) {
+        if (status === 'New') return 'bg-emerald-100 text-emerald-800';
+        if (status === 'No Answer') return 'bg-amber-100 text-amber-800';
+        if (status === 'Follow-Up') return 'bg-sky-100 text-sky-800';
+        if (status === 'Converted') return 'bg-orange-100 text-[#9A3412]';
+        return 'bg-stone-200 text-stone-700';
+      }
+
+      function parseBulkLeads(rawText) {
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const imported = [];
+        lines.forEach((line) => {
+          if (/^(name|full name|email|phone)[,\t;]/i.test(line)) return; // skip CSV header
+          const emailMatch = line.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+          const phoneMatch = line.match(/(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})/);
+          if (!emailMatch && !phoneMatch) return;
+
+          const email = emailMatch ? emailMatch[0] : '';
+          const phone = phoneMatch ? phoneMatch[0] : '';
+          let namePart = line
+            .replace(email, '')
+            .replace(phone, '')
+            .replace(/[<>"';|\t]/g, ' ')
+            .replace(/,/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!namePart && email) namePart = email.split('@')[0].replace(/[._]/g, ' ');
+
+          const dup = retrievalLeads.some(
+            (existing) => (email && existing.email.toLowerCase() === email.toLowerCase()) || (phone && existing.phone.replace(/\D/g, '') === phone.replace(/\D/g, ''))
+          );
+          if (!dup) {
+            imported.push({
+              id: 'ret-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              name: namePart || 'Unnamed Lead',
+              company: 'Bulk Import',
+              phone: phone || 'No phone',
+              email: email || 'No email',
+              status: 'New',
+              lastContacted: '',
+              notes: '',
+              history: ['Imported into Lead Retrieval']
+            });
+          }
+        });
+        return imported;
+      }
+
+      function renderRetrievalActive() {
+        const lead = retrievalLeads.find((l) => l.id === activeRetrievalId);
+        if (!lead) {
+          retrievalEmptyActive.classList.remove('hidden');
+          retrievalActiveCard.classList.add('hidden');
+          return;
+        }
+        retrievalEmptyActive.classList.add('hidden');
+        retrievalActiveCard.classList.remove('hidden');
+
+        retActiveTitle.textContent = lead.name || lead.email;
+        retActiveStatus.value = lead.status || 'New';
+        retFieldName.value = lead.name || '';
+        retFieldCompany.value = lead.company || '';
+        retFieldPhone.value = lead.phone || '';
+        retFieldEmail.value = lead.email || '';
+        retLastContacted.textContent = lead.lastContacted || 'Never contacted';
+        retFieldNotes.value = lead.notes || '';
+
+        const cleanPhone = (lead.phone || '').replace(/[^\d+]/g, '');
+        retBtnCall.href = cleanPhone ? `tel:${cleanPhone}` : '#';
+        retBtnText.href = cleanPhone ? `sms:${cleanPhone}` : '#';
+        retBtnEmail.href = lead.email && lead.email.includes('@') ? `mailto:${lead.email}` : '#';
+
+        retHistoryList.innerHTML = (lead.history || [])
+          .map((h) => `<div class="px-2 py-1 rounded bg-stone-50 border border-stone-200">${escapeHtml(h)}</div>`)
+          .join('');
+      }
+
+      function renderRetrieval() {
+        retrievalNavBadge.textContent = String(retrievalLeads.length);
+        retrievalTotalCount.textContent = String(retrievalLeads.length);
+
+        const q = retrievalSearch.value.trim().toLowerCase();
+        const st = retrievalStatusFilter.value;
+        const filtered = retrievalLeads.filter((l) => {
+          if (st !== 'all' && l.status !== st) return false;
+          if (q && !`${l.name} ${l.phone} ${l.email} ${l.company}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          retrievalListEl.innerHTML = '<p class="p-6 text-center text-xs text-stone-500">No leads match your filter. Paste old emails or upload a CSV above.</p>';
+        } else {
+          retrievalListEl.innerHTML = filtered
+            .map((l) => {
+              const isActive = l.id === activeRetrievalId;
+              const rowCls = isActive ? 'bg-[#263A29] text-white' : 'hover:bg-stone-50 text-stone-800';
+              const subCls = isActive ? 'text-stone-200' : 'text-stone-500';
+              return `
+                <button
+                  type="button"
+                  data-ret-select="${escapeHtml(l.id)}"
+                  class="w-full text-left px-4 py-2.5 transition flex items-center justify-between gap-3 ${rowCls}"
+                >
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 flex-1 min-w-0 items-center">
+                    <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(l.name)}</span>
+                    <span class="text-xs truncate ${subCls}">${escapeHtml(l.phone)}</span>
+                    <span class="text-xs truncate ${subCls}">${escapeHtml(l.email)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${retStatusBadge(l.status)}">${escapeHtml(l.status)}</span>
+                </button>
+              `;
+            })
+            .join('');
+        }
+        renderRetrievalActive();
+        refreshIcons();
+      }
+
+      retrievalListEl.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-ret-select]');
+        if (!row) return;
+        activeRetrievalId = row.dataset.retSelect;
+        renderRetrieval();
+      });
+
+      btnRetrievalImport.addEventListener('click', () => {
+        const added = parseBulkLeads(retrievalBulkInput.value);
+        if (added.length === 0) {
+          showToast('No new valid emails or phone numbers found.', 'error');
+          return;
+        }
+        retrievalLeads = [...added, ...retrievalLeads];
+        activeRetrievalId = added[0].id;
+        retrievalBulkInput.value = '';
+        saveRetrievalLeads(retrievalLeads);
+        renderRetrieval();
+        showToast(`Imported ${added.length} lead${added.length === 1 ? '' : 's'}!`, 'success');
+      });
+
+      retrievalCsvInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const added = parseBulkLeads(String(reader.result || ''));
+          if (added.length === 0) {
+            showToast('No new leads found in CSV.', 'error');
+            return;
+          }
+          retrievalLeads = [...added, ...retrievalLeads];
+          activeRetrievalId = added[0].id;
+          saveRetrievalLeads(retrievalLeads);
+          renderRetrieval();
+          showToast(`Imported ${added.length} leads from CSV!`, 'success');
+        };
+        reader.readAsText(file);
+        retrievalCsvInput.value = '';
+      });
+
+      btnRetrievalClear.addEventListener('click', () => {
+        if (retrievalLeads.length === 0) return;
+        modalTitle.textContent = 'Clear Retrieval List';
+        modalBody.textContent = `Remove all ${retrievalLeads.length} leads from Lead Retrieval?`;
+        pendingConfirm = () => {
+          retrievalLeads = [];
+          activeRetrievalId = null;
+          saveRetrievalLeads(retrievalLeads);
+          renderRetrieval();
+          showToast('Lead Retrieval list cleared.', 'success');
+        };
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      retrievalSearch.addEventListener('input', renderRetrieval);
+      retrievalStatusFilter.addEventListener('change', renderRetrieval);
+
+      function updateActiveRetrieval(patchFn) {
+        const lead = retrievalLeads.find((l) => l.id === activeRetrievalId);
+        if (!lead) return;
+        patchFn(lead);
+        saveRetrievalLeads(retrievalLeads);
+        renderRetrieval();
+      }
+
+      retActiveStatus.addEventListener('change', () => updateActiveRetrieval((l) => { l.status = retActiveStatus.value; }));
+      retFieldName.addEventListener('input', () => updateActiveRetrieval((l) => { l.name = retFieldName.value; retActiveTitle.textContent = l.name || l.email; }));
+      retFieldCompany.addEventListener('input', () => updateActiveRetrieval((l) => { l.company = retFieldCompany.value; }));
+      retFieldPhone.addEventListener('input', () => updateActiveRetrieval((l) => { l.phone = retFieldPhone.value; }));
+      retFieldEmail.addEventListener('input', () => updateActiveRetrieval((l) => { l.email = retFieldEmail.value; }));
+      retFieldNotes.addEventListener('input', () => updateActiveRetrieval((l) => { l.notes = retFieldNotes.value; }));
+
+      [
+        [retBtnCall, 'Called'],
+        [retBtnText, 'Texted'],
+        [retBtnEmail, 'Emailed']
+      ].forEach(([btn, verb]) => {
+        btn.addEventListener('click', () => {
+          updateActiveRetrieval((l) => {
+            const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            l.lastContacted = stamp;
+            l.history = [`${verb} on ${stamp}`, ...(l.history || [])];
+            if (l.status === 'New') l.status = 'Follow-Up';
+          });
+        });
+      });
+
+      retBtnDelete.addEventListener('click', () => {
+        retrievalLeads = retrievalLeads.filter((l) => l.id !== activeRetrievalId);
+        activeRetrievalId = retrievalLeads[0] ? retrievalLeads[0].id : null;
+        saveRetrievalLeads(retrievalLeads);
+        renderRetrieval();
+        showToast('Lead removed from retrieval list.', 'success');
+      });
+
+      retBtnConvert.addEventListener('click', () => {
+        const lead = retrievalLeads.find((l) => l.id === activeRetrievalId);
+        if (!lead) return;
+        const newProfile = normalizeLead({
+          id: 'lead-' + Date.now(),
+          name: lead.name,
+          email: lead.email === 'No email' ? '' : lead.email,
+          phone: lead.phone === 'No phone' ? '' : lead.phone,
+          workType: 'Other',
+          workScale: 'Tier 2',
+          notes: `[Retrieved from ${lead.company || 'Old Leads'}] ${lead.notes || ''}`.trim(),
+          status: 'Qualified',
+          contactMade: true,
+          contactAttempts: (lead.history || []).length || 1,
+          activityLog: [{ text: 'Converted from Lead Retrieval to Active Deal', at: new Date().toISOString() }],
+          createdAt: new Date().toISOString()
+        });
+        leads.unshift(newProfile);
+        saveLeads(leads);
+        lead.status = 'Converted';
+        lead.history = ['Converted to Owner Hub deal', ...(lead.history || [])];
+        saveRetrievalLeads(retrievalLeads);
+        renderDashboard();
+        renderRetrieval();
+        showToast(`${lead.name} converted to Owner Hub!`, 'success');
+      });
+
+      retrievalNavBadge.textContent = String(retrievalLeads.length);
       applyLayout();
       renderDashboard();
     })();
