@@ -1,16 +1,24 @@
 {
-  "name": "KCG Consulting — CRM",
+  "name": "KCG Consulting \u2014 CRM",
   "short_name": "KCG CRM",
-  "start_url": "./index.html",
+  "description": "KCG Consulting Southern Oregon CRM & Owner Hub",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F5F4EF",
-  "theme_color": "#263A29",
+  "background_color": "#111813",
+  "theme_color": "#121A14",
   "icons": [
     {
-      "src": "app-icon.png",
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./app-icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
