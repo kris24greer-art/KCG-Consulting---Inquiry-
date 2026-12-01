@@ -259,6 +259,31 @@
         </button>
       </div>
 
+      <!-- EXPANDABLE FOLLOW-UP TASKS SNAPSHOT MENU (Toggled by Follow-Ups Due Today KPI) -->
+      <div id="home-followups-panel" class="hidden bg-white/95 rounded-xl border border-amber-500/45 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-semibold text-stone-900">Follow-Up Tasks Snapshot</h3>
+              <span id="fu-snap-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">Today</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-0.5">Contacts with tasks due in the selected timeframe (Contact Name, Stage &amp; Last Task Note)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex items-center bg-stone-100 p-1 rounded-lg border border-stone-200 text-xs">
+              <button type="button" data-fu-range="day" class="fu-range-btn px-2.5 py-1 rounded-md font-semibold bg-[#D95D24] text-white transition">Day</button>
+              <button type="button" data-fu-range="week" class="fu-range-btn px-2.5 py-1 rounded-md font-medium text-stone-600 hover:text-stone-900 transition">Week</button>
+              <button type="button" data-fu-range="month" class="fu-range-btn px-2.5 py-1 rounded-md font-medium text-stone-600 hover:text-stone-900 transition">Month</button>
+              <button type="button" data-fu-range="all" class="fu-range-btn px-2.5 py-1 rounded-md font-medium text-stone-600 hover:text-stone-900 transition">All</button>
+            </div>
+            <button id="btn-close-home-followups" type="button" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100" aria-label="Close follow-up snapshot">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="home-followups-snapshot-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
       <!-- Expandable Outreach Breakdown (Calls / Texts / Emails + Date Filter) -->
       <div id="outreach-panel" class="hidden bg-white/95 rounded-xl border border-[#D95D24]/40 shadow-sm p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -294,6 +319,50 @@
           <div class="p-3 rounded-lg bg-[#F9F8F4] border border-stone-200 flex items-center justify-between">
             <span class="text-xs font-medium text-stone-600">Emails Sent</span>
             <span id="outreach-emails-count" class="text-lg font-bold text-amber-700">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Column Outreach Goal Tracker (Daily / Weekly / Monthly / YTD) -->
+      <div class="bg-white/95 rounded-xl border border-stone-200 shadow-sm p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-stone-900">Outreach Goal Tracker</h2>
+            <p class="text-xs text-stone-500">Live outreach progress across Daily, Weekly, Monthly, and Year-to-Date targets</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-stone-600">
+              <span>Daily</span>
+              <span id="goal-daily-val" class="text-[#D95D24]">0 / 30</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div id="goal-daily-bar" class="h-full bg-[#D95D24] transition-all" style="width:0%"></div></div>
+            <p id="goal-daily-pct" class="text-[11px] text-stone-500">0% of daily goal</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-stone-600">
+              <span>Weekly</span>
+              <span id="goal-weekly-val" class="text-[#2D4531]">0 / 150</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div id="goal-weekly-bar" class="h-full bg-[#2D4531] transition-all" style="width:0%"></div></div>
+            <p id="goal-weekly-pct" class="text-[11px] text-stone-500">0% of weekly goal</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-stone-600">
+              <span>Monthly</span>
+              <span id="goal-monthly-val" class="text-amber-700">0 / 600</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div id="goal-monthly-bar" class="h-full bg-amber-600 transition-all" style="width:0%"></div></div>
+            <p id="goal-monthly-pct" class="text-[11px] text-stone-500">0% of monthly goal</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-stone-600">
+              <span>Year to Date</span>
+              <span id="goal-ytd-val" class="text-stone-900">0 / 7200</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div id="goal-ytd-bar" class="h-full bg-[#1E2E21] transition-all" style="width:0%"></div></div>
+            <p id="goal-ytd-pct" class="text-[11px] text-stone-500">0% of YTD goal</p>
           </div>
         </div>
       </div>
@@ -426,7 +495,7 @@
       <div class="bg-white/95 rounded-xl border border-stone-200 shadow-sm px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex-1 space-y-1">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-stone-900 flex items-center gap-1.5"><i data-lucide="flame" class="w-4 h-4 text-[#D95D24]"></i>Daily Outreach Goal</span>
+            <span class="font-semibold text-stone-900 flex items-center gap-1.5"><i data-lucide="flame" class="w-4 h-4 text-[#D95D24]"></i>Daily Outreach Goal <span id="ret-goal-multi" class="text-[11px] font-normal text-stone-500 ml-1">(Wk: 0 · Mo: 0 · YTD: 0)</span></span>
             <span id="ret-goal-label" class="font-bold text-[#D95D24]">0 / 30 Contacted Today</span>
           </div>
           <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
@@ -967,16 +1036,59 @@
       }
       function saveRetrieval(d) { try { localStorage.setItem(RETRIEVAL_KEY, JSON.stringify(d)); } catch (e) {} }
 
+      const OUTREACH_LOG_KEY = 'kcg_consulting_outreach_timestamps_v1';
+      function loadOutreachTimestamps() {
+        try {
+          const raw = localStorage.getItem(OUTREACH_LOG_KEY);
+          if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+        } catch (e) {}
+        // Seed from existing activityLog timestamps so historical counts are reflected immediately
+        const seeded = [];
+        leads.forEach((l) => (l.activityLog || []).forEach((a) => {
+          if (a.channel && a.at) seeded.push(a.at);
+        }));
+        try { localStorage.setItem(OUTREACH_LOG_KEY, JSON.stringify(seeded)); } catch (e) {}
+        return seeded;
+      }
+
+
+      function getGoalStats() {
+        const now = new Date();
+        const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const dayOfWeek = now.getDay();
+        const startWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek).getTime();
+        const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const startYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+        let daily = 0, weekly = 0, monthly = 0, ytd = 0;
+        outreachTimestamps.forEach((iso) => {
+          const ts = new Date(iso).getTime();
+          if (ts >= startDay) daily++;
+          if (ts >= startWeek) weekly++;
+          if (ts >= startMonth) monthly++;
+          if (ts >= startYear) ytd++;
+        });
+        const tDaily = Math.max(5, Number(dailyGoal.target) || 30);
+        return {
+          daily, tDaily,
+          weekly, tWeekly: tDaily * 5,
+          monthly, tMonthly: tDaily * 20,
+          ytd, tYtd: tDaily * 240
+        };
+      }
+
       function loadDailyGoal() {
         const today = localDateStr(0);
         try {
           const raw = localStorage.getItem(GOAL_KEY);
-          if (raw) { const p = JSON.parse(raw); if (p && p.date === today) return p; }
+          if (raw) { const p = JSON.parse(raw); if (p) return { date: today, count: p.count || 0, target: p.target || 30 }; }
         } catch (e) {}
         return { date: today, count: 0, target: 30 };
       }
+      let followUpSnapRange = 'day';
 
       let leads = loadLeads();
+      let outreachTimestamps = loadOutreachTimestamps();
       let retrievalLeads = loadRetrieval();
       let dailyGoal = loadDailyGoal();
       let currentTab = 'home';
@@ -1118,8 +1230,22 @@
         document.getElementById('kpi-due-today').textContent = String(dueToday);
         document.getElementById('kpi-due-sub').textContent = `${totalSched} total scheduled`;
 
-        document.getElementById('home-goal-text').textContent = `${dailyGoal.count} / ${dailyGoal.target}`;
-        document.getElementById('home-goal-bar').style.width = `${Math.min(100, Math.round((dailyGoal.count / Math.max(1, dailyGoal.target)) * 100))}%`;
+        const gs = getGoalStats();
+        document.getElementById('home-goal-text').textContent = `${gs.daily} / ${gs.tDaily}`;
+        document.getElementById('home-goal-bar').style.width = `${Math.min(100, Math.round((gs.daily / gs.tDaily) * 100))}%`;
+
+        [
+          ['daily', gs.daily, gs.tDaily, 'daily'],
+          ['weekly', gs.weekly, gs.tWeekly, 'weekly'],
+          ['monthly', gs.monthly, gs.tMonthly, 'monthly'],
+          ['ytd', gs.ytd, gs.tYtd, 'YTD']
+        ].forEach(([key, val, tgt, lbl]) => {
+          const pct = Math.min(100, Math.round((val / Math.max(1, tgt)) * 100));
+          document.getElementById(`goal-${key}-val`).textContent = `${val} / ${tgt}`;
+          document.getElementById(`goal-${key}-bar`).style.width = `${pct}%`;
+          document.getElementById(`goal-${key}-pct`).textContent = `${pct}% of ${lbl} goal`;
+        });
+        renderFollowupsSnapshot();
 
         // Pipeline Funnel
         const quoted = leads.filter((l) => l.jobTracker && l.jobTracker.quotedDone).length;
@@ -1323,9 +1449,10 @@
       };
 
       function bumpDailyGoal() {
-        const today = localDateStr(0);
-        if (dailyGoal.date !== today) dailyGoal = { date: today, count: 0, target: dailyGoal.target || 30 };
-        dailyGoal.count += 1;
+        outreachTimestamps.push(new Date().toISOString());
+        try { localStorage.setItem(OUTREACH_LOG_KEY, JSON.stringify(outreachTimestamps)); } catch (e) {}
+        const stats = getGoalStats();
+        dailyGoal.count = stats.daily;
         try { localStorage.setItem(GOAL_KEY, JSON.stringify(dailyGoal)); } catch (e) {}
         renderRetrieval();
         renderHome();
@@ -1380,9 +1507,12 @@
       }
 
       function renderRetrieval() {
-        document.getElementById('ret-goal-target').value = String(dailyGoal.target || 30);
-        document.getElementById('ret-goal-label').textContent = `${dailyGoal.count} / ${dailyGoal.target} Contacted Today`;
-        document.getElementById('ret-goal-bar').style.width = `${Math.min(100, Math.round((dailyGoal.count / Math.max(1, dailyGoal.target)) * 100))}%`;
+        const gsRet = getGoalStats();
+        document.getElementById('ret-goal-target').value = String(gsRet.tDaily);
+        document.getElementById('ret-goal-label').textContent = `${gsRet.daily} / ${gsRet.tDaily} Contacted Today`;
+        document.getElementById('ret-goal-bar').style.width = `${Math.min(100, Math.round((gsRet.daily / gsRet.tDaily) * 100))}%`;
+        const multiEl = document.getElementById('ret-goal-multi');
+        if (multiEl) multiEl.textContent = `(Wk: ${gsRet.weekly} · Mo: ${gsRet.monthly} · YTD: ${gsRet.ytd})`;
 
         document.getElementById('retrieval-total-count').textContent = String(retrievalLeads.length);
         const q = (document.getElementById('retrieval-search').value || globalSearch.value).trim().toLowerCase();
@@ -1525,9 +1655,71 @@
       document.getElementById('home-kpi-deals').addEventListener('click', () => switchSfTab('deals'));
       document.getElementById('home-kpi-outreach').addEventListener('click', () => document.getElementById('outreach-panel').classList.toggle('hidden'));
       document.getElementById('btn-close-outreach').addEventListener('click', () => document.getElementById('outreach-panel').classList.add('hidden'));
+      function renderFollowupsSnapshot() {
+        const listEl = document.getElementById('home-followups-snapshot-list');
+        const badgeEl = document.getElementById('fu-snap-badge');
+        if (!listEl || !badgeEl) return;
+
+        const today = localDateStr(0);
+        const endWeek = localDateStr(7);
+        const endMonth = localDateStr(30);
+        const labels = { day: 'Due Today', week: 'Due This Week (7d)', month: 'Due This Month (30d)', all: 'All Scheduled' };
+        badgeEl.textContent = labels[followUpSnapRange] || 'Due Today';
+
+        const matching = leads.filter((l) => {
+          if (!l.followUpDate || l.status === 'Completed' || l.status === 'Archived') return false;
+          if (followUpSnapRange === 'day') return l.followUpDate <= today;
+          if (followUpSnapRange === 'week') return l.followUpDate <= endWeek;
+          if (followUpSnapRange === 'month') return l.followUpDate <= endMonth;
+          return true;
+        }).sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
+
+        if (!matching.length) {
+          listEl.innerHTML = '<p class="col-span-full text-xs text-stone-500 bg-[#F9F8F4] p-4 rounded-xl border border-stone-200">No contacts have follow-up tasks due in this timeframe.</p>';
+          return;
+        }
+
+        listEl.innerHTML = matching.map((l) => {
+          const st = getJobStage(l.jobTracker);
+          const lastLog = (l.activityLog && l.activityLog[0]) ? l.activityLog[0].text : (l.notes || 'No task note yet');
+          const taskTitle = l.followUpAction ? `${l.followUpAction} — ${lastLog}` : lastLog;
+          const isOverdue = l.followUpDate < today;
+          const isToday = l.followUpDate === today;
+          const dCls = isOverdue ? 'bg-rose-100 text-rose-800' : isToday ? 'bg-[#D95D24] text-white' : 'bg-amber-100 text-amber-800';
+          return `
+            <button type="button" data-open-record="${escapeHtml(l.id)}" class="text-left p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 hover:border-[#D95D24] transition space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-sm font-bold text-stone-900 truncate">${escapeHtml(l.name || l.email)}</span>
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full shrink-0 ${dCls}">${isToday ? 'Today' : escapeHtml(l.followUpDate)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.cls}">${escapeHtml(st.label)}</span>
+                <span class="text-[11px] text-stone-500 truncate">${escapeHtml(l.workType)}</span>
+              </div>
+              <p class="text-xs text-stone-700 line-clamp-2"><span class="font-semibold text-stone-800">Last Note:</span> ${escapeHtml(taskTitle)}</p>
+            </button>
+          `;
+        }).join('');
+      }
+
       document.getElementById('home-kpi-followups').addEventListener('click', () => {
-        document.getElementById('followups-date-preset').value = 'today';
-        renderHome();
+        const panel = document.getElementById('home-followups-panel');
+        panel.classList.toggle('hidden');
+        renderFollowupsSnapshot();
+        refreshIcons();
+      });
+      document.getElementById('btn-close-home-followups').addEventListener('click', () => {
+        document.getElementById('home-followups-panel').classList.add('hidden');
+      });
+      document.querySelectorAll('.fu-range-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          followUpSnapRange = btn.dataset.fuRange;
+          document.querySelectorAll('.fu-range-btn').forEach((b) => {
+            const act = b.dataset.fuRange === followUpSnapRange;
+            b.className = `fu-range-btn px-2.5 py-1 rounded-md transition ${act ? 'font-semibold bg-[#D95D24] text-white' : 'font-medium text-stone-600 hover:text-stone-900'}`;
+          });
+          renderFollowupsSnapshot();
+        });
       });
       document.getElementById('home-kpi-retrieval').addEventListener('click', () => switchSfTab('retrieval'));
 
@@ -1639,6 +1831,7 @@
           l.contactAttempts = (l.contactAttempts || 0) + 1;
           l.activityLog.unshift({ channel: ch, text: `${ch} (Attempt #${l.contactAttempts})`, at: new Date().toISOString() });
           saveLeads(leads);
+          bumpDailyGoal();
           openRecordModal(l.id);
           renderAll();
           showToast(`Logged ${ch} attempt.`, 'success');
