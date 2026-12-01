@@ -519,6 +519,14 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <button
+            id="btn-import-email"
+            type="button"
+            class="px-3.5 py-2 text-sm font-medium text-[#2D4531] bg-[#F5F4EF] border border-stone-300 hover:bg-stone-200/70 rounded-lg transition flex items-center gap-1.5"
+          >
+            <i data-lucide="clipboard-paste" class="w-4 h-4 text-[#D95D24]"></i>
+            <span>Paste Email</span>
+          </button>
+          <button
             id="btn-export-csv"
             type="button"
             class="px-3.5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-300 hover:bg-stone-50 rounded-lg transition flex items-center gap-1.5"
@@ -825,13 +833,37 @@
     </div>
   </div>
 
-  <!-- ADD LEAD MODAL -->
+  <!-- ADD LEAD MODAL (Supports Manual Entry + 1-Tap Email Paste) -->
   <div id="add-lead-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="add-modal-title" class="text-base font-semibold text-stone-900">Add New Client Profile</h3>
         <button id="add-modal-close" type="button" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+
+      <!-- 1-Tap Email Paste Importer -->
+      <div class="p-3 rounded-xl bg-[#F9F8F4] border border-stone-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="paste-email-raw" class="text-xs font-semibold text-[#2D4531] flex items-center gap-1.5">
+            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-[#D95D24]"></i>
+            <span>Paste from Web3Forms Email</span>
+          </label>
+          <button
+            id="btn-parse-email"
+            type="button"
+            class="px-2.5 py-1 text-[11px] font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-md transition"
+          >
+            Auto-Fill Fields
+          </button>
+        </div>
+        <textarea
+          id="paste-email-raw"
+          rows="3"
+          placeholder="Paste the inquiry email text here to auto-fill Name, Email, Phone, Trade Work, Tier & Notes..."
+          class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 bg-white text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+        ></textarea>
+      </div>
+
       <form id="manual-lead-form" class="space-y-3">
         <input id="manual-name" type="text" required placeholder="Client or Business Name *" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
         <input id="manual-email" type="email" required placeholder="Email Address *" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
@@ -1141,6 +1173,9 @@
       const btnDownloadQr = document.getElementById('btn-download-qr');
       const qrcodeContainer = document.getElementById('qrcode-container');
 
+      const btnImportEmail = document.getElementById('btn-import-email');
+      const pasteEmailRaw = document.getElementById('paste-email-raw');
+      const btnParseEmail = document.getElementById('btn-parse-email');
       const btnExportCsv = document.getElementById('btn-export-csv');
       const btnClearAll = document.getElementById('btn-clear-all');
       const confirmModal = document.getElementById('confirm-modal');
@@ -2100,7 +2135,69 @@
       filterScale.addEventListener('change', renderDashboard);
       filterContact.addEventListener('change', renderDashboard);
 
-      btnAddLead.addEventListener('click', () => { addLeadModal.classList.remove('hidden'); addLeadModal.classList.add('flex'); });
+      function parseAndFillFromEmail(rawText) {
+        if (!rawText || !rawText.trim()) return;
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const kv = {};
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(/^([a-zA-Z0-9_ ]+?)\s*:\s*(.+)$/);
+          if (m) {
+            kv[m[1].toLowerCase().trim()] = m[2].trim();
+          } else if (/^(name|email|phone|work_type|work type|scale_tier|scale tier|project_details|project details)$/i.test(lines[i]) && lines[i + 1]) {
+            kv[lines[i].toLowerCase().trim()] = lines[i + 1].trim();
+          }
+        }
+
+        const emailMatch = rawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        const phoneMatch = rawText.match(/(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})/);
+
+        const nameVal = kv['name'] || '';
+        const emailVal = kv['email'] || (emailMatch ? emailMatch[0] : '');
+        const phoneVal = kv['phone'] || (phoneMatch ? phoneMatch[0] : '');
+        const workRaw = kv['work_type'] || kv['work type'] || '';
+        const tierRaw = kv['scale_tier'] || kv['scale tier'] || '';
+        const notesVal = kv['project_details'] || kv['project details'] || '';
+
+        if (nameVal) document.getElementById('manual-name').value = nameVal;
+        if (emailVal) document.getElementById('manual-email').value = emailVal;
+        if (phoneVal) document.getElementById('manual-phone').value = phoneVal;
+
+        const workSelect = document.getElementById('manual-work');
+        const workOptions = ['Electrical Work', 'Plumbing', 'HVAC', 'Bathroom / Kitchen Remodel'];
+        const matchedWork = workOptions.find((w) => workRaw.toLowerCase().includes(w.toLowerCase().split(' ')[0]));
+        if (matchedWork) {
+          workSelect.value = matchedWork;
+        } else if (workRaw) {
+          workSelect.value = 'Other';
+        }
+
+        const tierSelect = document.getElementById('manual-tier');
+        if (/tier\s*3/i.test(tierRaw)) tierSelect.value = 'Tier 3';
+        else if (/tier\s*2/i.test(tierRaw)) tierSelect.value = 'Tier 2';
+        else if (/tier\s*1/i.test(tierRaw)) tierSelect.value = 'Tier 1';
+
+        const extraWorkNote = (!matchedWork && workRaw) ? `Requested Work: ${workRaw}. ` : '';
+        if (notesVal || extraWorkNote) {
+          document.getElementById('manual-notes').value = (extraWorkNote + (notesVal === 'None provided' ? '' : notesVal)).trim();
+        }
+        showToast('Fields auto-filled from email! Review & click Create Profile.', 'success');
+      }
+
+      btnAddLead.addEventListener('click', () => {
+        pasteEmailRaw.value = '';
+        addLeadModal.classList.remove('hidden');
+        addLeadModal.classList.add('flex');
+      });
+      btnImportEmail.addEventListener('click', () => {
+        pasteEmailRaw.value = '';
+        addLeadModal.classList.remove('hidden');
+        addLeadModal.classList.add('flex');
+        pasteEmailRaw.focus();
+      });
+      btnParseEmail.addEventListener('click', () => parseAndFillFromEmail(pasteEmailRaw.value));
+      pasteEmailRaw.addEventListener('paste', () => {
+        setTimeout(() => parseAndFillFromEmail(pasteEmailRaw.value), 50);
+      });
       [addModalClose, addModalCancel].forEach((b) => b.addEventListener('click', () => { addLeadModal.classList.add('hidden'); addLeadModal.classList.remove('flex'); }));
       manualLeadForm.addEventListener('submit', (e) => {
         e.preventDefault();
