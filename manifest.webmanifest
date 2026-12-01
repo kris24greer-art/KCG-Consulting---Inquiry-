@@ -1,9 +1,16 @@
 {
-  "name": "KCG Owner Hub — KCG Consulting",
-  "short_name": "KCG Owner Hub",
+  "name": "KCG Consulting — CRM",
+  "short_name": "KCG CRM",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F5F4EF",
   "theme_color": "#263A29",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
