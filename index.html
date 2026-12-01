@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KCG Consulting — Inquiry Form</title>
+  <title>KCG Consulting — Owner Hub &amp; Lead Dashboard</title>
   <meta name="theme-color" content="#263A29" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="KCG Consulting" />
+  <meta name="apple-mobile-web-app-title" content="KCG Hub" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23263A29'/%3E%3Cpath d='M12 48h40M16 48l12-22 7 12 7-14 10 24' fill='none' stroke='%23D95D24' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -20,42 +21,91 @@
       --pnw-forest: #263A29;
       --pnw-olive: #3B523E;
       --pnw-orange: #D95D24;
-      --pnw-orange-hover: #BF4D19;
       --pnw-stone: #F5F4EF;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: var(--pnw-stone);
     }
-    .tier-radio:checked + label {
-      border-color: #D95D24;
-      background-color: #FFF7F2;
-      box-shadow: 0 0 0 1px #D95D24;
-    }
-    .tier-radio:checked + label .tier-title {
-      color: #9A3412;
-    }
-    .tier-radio:checked + label .tier-badge {
-      background-color: #D95D24;
-      color: #FFFFFF;
-    }
-    .tier-radio:focus-visible + label {
-      outline: 2px solid #D95D24;
-      outline-offset: 2px;
-    }
     .pnw-header-bg {
       background: linear-gradient(135deg, #1E2E21 0%, #2D4531 65%, #3A543E 100%);
+    }
+    @keyframes mountainDraw {
+      0% { stroke-dashoffset: 320; opacity: 0.2; }
+      65% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes fadeUpIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashFadeOut {
+      0% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    .splash-mountain-line {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 320;
+      animation: mountainDraw 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-text {
+      opacity: 0;
+      animation: fadeUpIn 0.7s ease-out 0.55s forwards;
+    }
+    .splash-overlay {
+      animation: splashFadeOut 0.5s ease-in-out 2.0s forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-overlay { display: none !important; }
+    }
+    .card-lift {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(38, 58, 41, 0.12);
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-animate {
+      animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .edit-mode-tile {
+      outline: 2px dashed rgba(217, 93, 36, 0.55);
+      outline-offset: 2px;
+      cursor: grab;
+    }
+    .edit-mode-tile.dragging {
+      opacity: 0.45;
     }
   </style>
 <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon.svg" />
 </head>
 <body class="text-stone-900 min-h-screen antialiased flex flex-col">
+  <!-- 2.5s Mountain Intro Splash Screen -->
+  <div
+    id="intro-splash"
+    class="splash-overlay fixed inset-0 z-50 bg-[#1E2E21] flex flex-col items-center justify-center px-6 text-center pointer-events-none"
+    aria-hidden="true"
+  >
+    <svg class="w-32 h-24 mb-4" viewBox="0 0 160 100" fill="none">
+      <path d="M10 84 L52 28 L76 60 L102 20 L150 84 Z" fill="#2D4531" opacity="0.65" />
+      <path class="splash-mountain-line" d="M10 84 H150 M18 84 L52 28 L76 60 L102 20 L142 84" stroke="#D95D24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="122" cy="24" r="6" fill="#FDBA74" opacity="0.85" />
+    </svg>
+    <div class="splash-text">
+      <p class="text-xl font-bold tracking-tight text-white">KCG Consulting</p>
+      <p class="text-xs uppercase tracking-widest text-[#FDBA74] mt-1">Owner Hub &amp; Lead Tracker</p>
+    </div>
+  </div>
+
   <!-- Top Navigation -->
   <header class="pnw-header-bg text-white border-b border-[#1A281C] sticky top-0 z-30 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- PNW Pine & Mountain Mark -->
         <div class="w-10 h-10 rounded-xl bg-[#D95D24] text-white flex items-center justify-center shrink-0 shadow-sm border border-white/15">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 19h18" />
@@ -64,53 +114,79 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 id="brand-title" class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
-            KCG Consulting — Inquiry Form
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
+            KCG Consulting — Owner Hub
           </h1>
-          <p class="text-xs text-stone-300 hidden sm:block">Southern Oregon Trade Work &amp; Project Intake</p>
+          <p class="text-xs text-stone-300 hidden sm:block">Southern Oregon Lead Profiles, Outreach &amp; Job Tracker</p>
         </div>
       </div>
 
-      <!-- Owner-only Navigation (completely hidden in client share mode) -->
-      <nav id="owner-nav" class="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="Owner Navigation">
-        <div class="flex items-center bg-black/25 p-1 rounded-lg border border-white/10">
-          <button
-            id="tab-inquiry"
-            type="button"
-            class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 bg-[#D95D24] text-white shadow-sm"
-          >
-            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-            <span>Inquiry Form</span>
-          </button>
-          <button
-            id="tab-storage"
-            type="button"
-            class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 text-stone-200 hover:text-white"
-          >
-            <i data-lucide="database" class="w-4 h-4"></i>
-            <span>Owner Dashboard</span>
-            <span
-              id="lead-count-badge"
-              class="ml-0.5 px-1.5 py-0.5 text-xs font-semibold rounded-full bg-white/20 text-white"
-            >0</span>
-          </button>
-        </div>
-
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-toggle-edit-layout"
+          type="button"
+          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
+          title="Add, remove, or reorder dashboard tiles"
+        >
+          <i data-lucide="layout-grid" class="w-4 h-4 text-[#FDBA74]"></i>
+          <span class="hidden md:inline">Edit Layout</span>
+        </button>
         <button
           id="btn-open-share"
           type="button"
-          class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
-          title="Share client-only inquiry form"
+          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
         >
           <i data-lucide="qr-code" class="w-4 h-4 text-[#FDBA74]"></i>
-          <span class="hidden md:inline">Share Form</span>
+          <span class="hidden sm:inline">Share Client Form</span>
         </button>
-      </nav>
+        <button
+          id="btn-add-lead"
+          type="button"
+          class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#D95D24] hover:bg-[#BF4D19] text-white shadow-sm transition flex items-center gap-1.5"
+        >
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Add Lead</span>
+        </button>
+      </div>
     </div>
   </header>
 
+  <!-- Edit Layout Toolbar Banner (Visible only in Edit Mode) -->
+  <div id="edit-layout-bar" class="hidden bg-[#263A29] text-white border-b border-[#1A281C] px-4 sm:px-6 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <i data-lucide="move" class="w-4 h-4 text-[#FDBA74] shrink-0"></i>
+        <span><strong>Layout Edit Mode:</strong> Drag tiles or use arrows to reorder, click <strong>×</strong> to remove, or add custom tiles.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-open-add-tile"
+          type="button"
+          class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#D95D24] hover:bg-[#BF4D19] text-white transition flex items-center gap-1"
+        >
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Add Tile</span>
+        </button>
+        <button
+          id="btn-reset-layout"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
+        >
+          Reset Default
+        </button>
+        <button
+          id="btn-done-edit-layout"
+          type="button"
+          class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#263A29] hover:bg-stone-100 transition"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Content -->
-  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-5">
     <!-- Toast Notification -->
     <div
       id="toast"
@@ -122,276 +198,305 @@
       <span id="toast-message"></span>
     </div>
 
-    <!-- VIEW 1: CLIENT-SAFE INQUIRY FORM -->
-    <section id="view-inquiry" class="max-w-2xl mx-auto">
-      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-stone-200 bg-[#F9F8F4]">
-          <h2 class="text-xl font-semibold text-stone-900">KCG Consulting — Inquiry Form</h2>
-          <p class="text-sm text-stone-600 mt-1">
-            Tell us how to reach you, the trade work you need completed, and the rough scope of the job.
-          </p>
-        </div>
-
-        <form id="lead-form" novalidate class="p-6 space-y-5">
-          <!-- Contact Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="input-email" class="block text-sm font-medium text-stone-700 mb-1.5">
-                Email Address <span class="text-[#D95D24]">*</span>
-              </label>
-              <div class="relative">
-                <i data-lucide="mail" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="input-email"
-                  name="email"
-                  type="email"
-                  required
-                  autocomplete="email"
-                  placeholder="you@example.com"
-                  class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition"
-                />
-              </div>
-              <p id="error-email" class="mt-1 text-xs text-rose-600 hidden">Please enter a valid email address.</p>
-            </div>
-
-            <div>
-              <label for="input-phone" class="block text-sm font-medium text-stone-700 mb-1.5">
-                Phone Number <span class="text-[#D95D24]">*</span>
-              </label>
-              <div class="relative">
-                <i data-lucide="phone" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                  id="input-phone"
-                  name="phone"
-                  type="tel"
-                  required
-                  autocomplete="tel"
-                  placeholder="(541) 555-0123"
-                  class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition"
-                />
-              </div>
-              <p id="error-phone" class="mt-1 text-xs text-rose-600 hidden">Please enter a valid phone number (at least 7 digits).</p>
-            </div>
+    <!-- KPI TILES GRID (Movable, Removable, + Custom Tiles) -->
+    <section id="kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="Interactive Key Metrics">
+      <!-- Tile: Total Profiles -->
+      <div class="kpi-tile relative" data-tile-id="kpi-total" data-tile-zone="kpi">
+        <button
+          id="kpi-card-total"
+          type="button"
+          class="card-lift w-full h-full text-left bg-white p-4 rounded-xl border border-stone-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          title="Click to open full contact list"
+        >
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Total Profiles</span>
+            <i data-lucide="users" class="w-4 h-4 text-[#2D4531]"></i>
           </div>
-
-          <!-- Type of Trade Work -->
-          <div>
-            <label for="input-work-type" class="block text-sm font-medium text-stone-700 mb-1.5">
-              Type of Work Requesting <span class="text-[#D95D24]">*</span>
-            </label>
-            <div class="relative">
-              <i data-lucide="wrench" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <select
-                id="input-work-type"
-                name="workType"
-                required
-                class="w-full pl-9 pr-8 py-2.5 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition appearance-none"
-              >
-                <option value="" disabled selected>Select trade category...</option>
-                <option value="Electrical Work">Electrical Work</option>
-                <option value="Plumbing">Plumbing</option>
-                <option value="HVAC">HVAC</option>
-                <option value="Bathroom / Kitchen Remodel">Bathroom / Kitchen Remodel</option>
-                <option value="Other">Other (describe below)</option>
-              </select>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            </div>
-            <p id="error-work-type" class="mt-1 text-xs text-rose-600 hidden">Please select the type of work requested.</p>
-
-            <div id="custom-work-wrapper" class="mt-3 hidden">
-              <label for="input-custom-work" class="block text-xs font-medium text-stone-700 mb-1">
-                Describe the Trade Work Needed <span class="text-[#D95D24]">*</span>
-              </label>
-              <input
-                id="input-custom-work"
-                type="text"
-                placeholder="e.g., Framing, deck repair, concrete slab, drywall..."
-                class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition"
-              />
-              <p id="error-custom-work" class="mt-1 text-xs text-rose-600 hidden">Please describe the trade work needed.</p>
-            </div>
-          </div>
-
-          <!-- Scale of Work: Tier 1 - 3 System (Scope & Complexity Metrics) -->
-          <div>
-            <div class="flex items-baseline justify-between gap-2 mb-2">
-              <span class="block text-sm font-medium text-stone-700">
-                Scale of Work (Tier System) <span class="text-[#D95D24]">*</span>
-              </span>
-              <span class="text-xs text-stone-500">Select by job size &amp; duration</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <input
-                  id="scale-tier-1"
-                  class="sr-only tier-radio"
-                  type="radio"
-                  name="workScale"
-                  value="Tier 1"
-                />
-                <label
-                  for="scale-tier-1"
-                  class="h-full flex flex-col justify-between p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#3B523E] cursor-pointer transition text-left"
-                >
-                  <div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="tier-title text-sm font-semibold text-stone-900">Tier 1</span>
-                      <span class="tier-badge px-2 py-0.5 text-[11px] font-semibold rounded-full bg-stone-100 text-stone-700">Small</span>
-                    </div>
-                    <p class="text-xs font-medium text-stone-700 mt-1.5">Single Task / Quick Fix</p>
-                    <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">1 room or fixture, diagnostic, or minor repair (up to 1 day).</p>
-                  </div>
-                </label>
-              </div>
-
-              <div>
-                <input
-                  id="scale-tier-2"
-                  class="sr-only tier-radio"
-                  type="radio"
-                  name="workScale"
-                  value="Tier 2"
-                />
-                <label
-                  for="scale-tier-2"
-                  class="h-full flex flex-col justify-between p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#3B523E] cursor-pointer transition text-left"
-                >
-                  <div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="tier-title text-sm font-semibold text-stone-900">Tier 2</span>
-                      <span class="tier-badge px-2 py-0.5 text-[11px] font-semibold rounded-full bg-stone-100 text-stone-700">Medium</span>
-                    </div>
-                    <p class="text-xs font-medium text-stone-700 mt-1.5">System Upgrade / Multi-Day</p>
-                    <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Equipment swap, multi-fixture work, or single-zone job (2–5 days).</p>
-                  </div>
-                </label>
-              </div>
-
-              <div>
-                <input
-                  id="scale-tier-3"
-                  class="sr-only tier-radio"
-                  type="radio"
-                  name="workScale"
-                  value="Tier 3"
-                />
-                <label
-                  for="scale-tier-3"
-                  class="h-full flex flex-col justify-between p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#3B523E] cursor-pointer transition text-left"
-                >
-                  <div>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="tier-title text-sm font-semibold text-stone-900">Tier 3</span>
-                      <span class="tier-badge px-2 py-0.5 text-[11px] font-semibold rounded-full bg-stone-100 text-stone-700">Large</span>
-                    </div>
-                    <p class="text-xs font-medium text-stone-700 mt-1.5">Full Remodel / Major Build</p>
-                    <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Multi-trade coordination, full room remodel, or major overhaul (1+ wk).</p>
-                  </div>
-                </label>
-              </div>
-            </div>
-            <p id="error-work-scale" class="mt-1.5 text-xs text-rose-600 hidden">Please choose a project tier.</p>
-          </div>
-
-          <!-- Project Details -->
-          <div>
-            <label for="input-notes" class="block text-sm font-medium text-stone-700 mb-1.5">
-              Project Details <span class="text-xs font-normal text-stone-400">(Location, timeline &amp; scope)</span>
-            </label>
-            <textarea
-              id="input-notes"
-              name="notes"
-              rows="3"
-              placeholder="City/area in Southern Oregon, target timeline, and any helpful details about the job..."
-              class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition resize-y"
-            ></textarea>
-          </div>
-
-          <!-- Form Actions -->
-          <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <button
-              id="btn-reset-form"
-              type="button"
-              class="px-4 py-2.5 text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg transition"
-            >
-              Clear Form
-            </button>
-            <button
-              type="submit"
-              class="px-6 py-2.5 text-sm font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] active:bg-[#9A3412] rounded-lg shadow-sm transition flex items-center justify-center gap-2"
-            >
-              <i data-lucide="send" class="w-4 h-4"></i>
-              <span>Submit Inquiry</span>
-            </button>
-          </div>
-        </form>
+          <p id="kpi-total" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+          <p class="text-[11px] text-[#2D4531] mt-0.5">Full contact list ▾</p>
+        </button>
       </div>
 
-      <!-- Client Confirmation Banner (shown after submitting in client share mode) -->
-      <div id="client-submitted-banner" class="hidden mt-4 p-4 rounded-xl bg-[#263A29] text-white flex items-center justify-between gap-3 shadow-sm">
-        <div class="flex items-center gap-3">
-          <i data-lucide="check-circle-2" class="w-5 h-5 text-[#FDBA74] shrink-0"></i>
+      <!-- Tile: Contact Made -->
+      <div class="kpi-tile relative" data-tile-id="kpi-contact-made" data-tile-zone="kpi">
+        <button
+          id="kpi-card-contact-made"
+          type="button"
+          class="card-lift w-full h-full text-left bg-white p-4 rounded-xl border border-stone-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          title="Click to view Calls, Texts &amp; Emails breakdown"
+        >
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Contact Made</span>
+            <i data-lucide="phone-call" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <p id="kpi-contact-made" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+          <p id="kpi-contact-rate" class="text-[11px] text-emerald-700 mt-0.5">0% reach · View log</p>
+        </button>
+      </div>
+
+      <!-- Tile: Contact Attempts -->
+      <div class="kpi-tile relative" data-tile-id="kpi-attempts" data-tile-zone="kpi">
+        <button
+          id="kpi-card-attempts"
+          type="button"
+          class="card-lift w-full h-full text-left bg-white p-4 rounded-xl border border-stone-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          title="Click to expand Calls, Texts &amp; Emails breakdown"
+        >
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Contact Attempts</span>
+            <i data-lucide="repeat" class="w-4 h-4 text-[#D95D24]"></i>
+          </div>
+          <p id="kpi-attempts" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+          <p class="text-[11px] text-[#D95D24] mt-0.5">Calls / Texts / Emails ▾</p>
+        </button>
+      </div>
+
+      <!-- Tile: Follow-Ups Due -->
+      <div class="kpi-tile relative" data-tile-id="kpi-followups" data-tile-zone="kpi">
+        <button
+          id="kpi-card-followups"
+          type="button"
+          class="card-lift w-full h-full text-left bg-white p-4 rounded-xl border border-stone-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          title="Click to view follow-ups due today &amp; filter by date"
+        >
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Follow-Ups Due</span>
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <p id="kpi-followups" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+          <p id="kpi-followups-sub" class="text-[11px] text-amber-700 mt-0.5">Due today · Filter ▾</p>
+        </button>
+      </div>
+
+      <!-- Tile: Tier Filter -->
+      <div class="kpi-tile relative col-span-2 lg:col-span-1" data-tile-id="kpi-tiers" data-tile-zone="kpi">
+        <div class="card-lift h-full bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Tier Filter</span>
+            <i data-lucide="layers" class="w-4 h-4 text-[#2D4531]"></i>
+          </div>
+          <div class="mt-2 flex items-center gap-1.5 text-xs font-semibold">
+            <button type="button" data-tier-toggle="Tier 1" class="tier-pill px-2 py-1 rounded bg-emerald-100 text-[#263A29] hover:ring-1 hover:ring-[#263A29] transition">T1: <span id="kpi-t1">0</span></button>
+            <button type="button" data-tier-toggle="Tier 2" class="tier-pill px-2 py-1 rounded bg-amber-100 text-amber-800 hover:ring-1 hover:ring-amber-700 transition">T2: <span id="kpi-t2">0</span></button>
+            <button type="button" data-tier-toggle="Tier 3" class="tier-pill px-2 py-1 rounded bg-orange-100 text-[#9A3412] hover:ring-1 hover:ring-[#D95D24] transition">T3: <span id="kpi-t3">0</span></button>
+          </div>
+          <p class="text-[11px] text-stone-400 mt-1.5">Click tier to filter</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPANDABLE FULL CONTACT LIST PANEL (Toggled by Total Profiles KPI) -->
+    <section
+      id="contacts-panel"
+      class="hidden bg-white rounded-xl border border-[#2D4531]/35 shadow-sm p-5 space-y-4"
+      aria-label="Full Contact List"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-stone-900">Full Contact List &amp; Pending Status Updates</h2>
+            <span id="contacts-pending-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">0 pending</span>
+          </div>
+          <p class="text-xs text-stone-500 mt-0.5">All client contacts with current project status, follow-up dates, and pending updates</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select
+            id="contacts-filter-mode"
+            aria-label="Filter full contact list"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          >
+            <option value="all">All Contacts</option>
+            <option value="pending">Pending Updates Only</option>
+          </select>
+          <button
+            id="btn-close-contacts"
+            type="button"
+            class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition"
+            aria-label="Close full contact list"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="contacts-panel-list" class="divide-y divide-stone-100 border border-stone-200 rounded-xl overflow-hidden bg-white"></div>
+    </section>
+
+    <!-- EXPANDABLE OUTREACH BREAKDOWN PANEL -->
+    <section
+      id="outreach-panel"
+      class="hidden bg-white rounded-xl border border-[#D95D24]/40 shadow-sm p-5 space-y-4"
+      aria-label="Outreach Breakdown"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-stone-900">Outreach Activity Breakdown</h2>
+            <span id="outreach-range-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-[#F5F4EF] text-[#2D4531]">All Time</span>
+          </div>
+          <p class="text-xs text-stone-500 mt-0.5">Calls, texts, and emails sent across your client profiles</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="outreach-date-preset"
+            aria-label="Filter outreach by date range"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          >
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="custom">Custom Range</option>
+          </select>
+
+          <div id="outreach-custom-dates" class="hidden items-center gap-1.5">
+            <input id="outreach-start-date" type="date" aria-label="Start date" class="px-2 py-1 text-xs rounded-lg border border-stone-300" />
+            <span class="text-xs text-stone-400">to</span>
+            <input id="outreach-end-date" type="date" aria-label="End date" class="px-2 py-1 text-xs rounded-lg border border-stone-300" />
+          </div>
+
+          <button
+            id="btn-close-outreach"
+            type="button"
+            class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition"
+            aria-label="Close outreach breakdown"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-[#2D4531] text-white flex items-center justify-center">
+            <i data-lucide="phone-outgoing" class="w-4 h-4"></i>
+          </div>
           <div>
-            <p class="text-sm font-semibold">Inquiry received by KCG Consulting</p>
-            <p class="text-xs text-stone-300">We've logged your trade work request and will follow up shortly.</p>
+            <p class="text-xs font-medium text-stone-500">Calls Made</p>
+            <p id="outreach-calls-count" class="text-xl font-bold text-stone-900">0</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-[#D95D24] text-white flex items-center justify-center">
+            <i data-lucide="message-square" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-stone-500">Texts Sent</p>
+            <p id="outreach-texts-count" class="text-xl font-bold text-stone-900">0</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-stone-500">Emails Sent</p>
+            <p id="outreach-emails-count" class="text-xl font-bold text-stone-900">0</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: OWNER DASHBOARD (STORED LEADS & KPIs — NEVER SHOWN IN SHARE MODE) -->
-    <section id="view-storage" class="hidden space-y-5">
-      <!-- KPI Summary Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Total Leads</span>
-            <i data-lucide="users" class="w-4 h-4 text-[#2D4531]"></i>
+    <!-- EXPANDABLE FOLLOW-UPS DUE PANEL -->
+    <section
+      id="followups-panel"
+      class="hidden bg-white rounded-xl border border-amber-500/40 shadow-sm p-5 space-y-4"
+      aria-label="Follow-Ups Due"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-stone-900">Follow-Up Tasks Due</h2>
+            <span id="followups-range-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">Due Today</span>
           </div>
-          <p id="kpi-total" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+          <p class="text-xs text-stone-500 mt-0.5">Tasks and client callbacks matching the selected date window</p>
         </div>
 
-        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Tier 1 (Small)</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#4D7C55]"></span>
-          </div>
-          <p id="kpi-tier-1" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
-        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="followups-date-preset"
+            aria-label="Filter follow-ups by date range"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          >
+            <option value="today" selected>Due Today</option>
+            <option value="overdue_today">Overdue &amp; Today</option>
+            <option value="7d">Next 7 Days</option>
+            <option value="30d">Next 30 Days</option>
+            <option value="all">All Scheduled</option>
+            <option value="custom">Custom Range</option>
+          </select>
 
-        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Tier 2 (Medium)</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <div id="followups-custom-dates" class="hidden items-center gap-1.5">
+            <input id="followups-start-date" type="date" aria-label="Follow-up start date" class="px-2 py-1 text-xs rounded-lg border border-stone-300" />
+            <span class="text-xs text-stone-400">to</span>
+            <input id="followups-end-date" type="date" aria-label="Follow-up end date" class="px-2 py-1 text-xs rounded-lg border border-stone-300" />
           </div>
-          <p id="kpi-tier-2" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
-        </div>
 
-        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
-          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
-            <span>Tier 3 (Large)</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#D95D24]"></span>
-          </div>
-          <p id="kpi-tier-3" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+          <button
+            id="btn-close-followups"
+            type="button"
+            class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition"
+            aria-label="Close follow-ups panel"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Toolbar: Search, Filters & Actions -->
-      <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div id="followups-panel-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- MOVABLE / REMOVABLE DASHBOARD WIDGETS ZONE -->
+    <div id="sections-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Tile: Work Category Chart -->
+      <section class="section-tile relative lg:col-span-2 bg-white p-5 rounded-xl border border-stone-200 shadow-sm" data-tile-id="sec-chart" data-tile-zone="section">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-stone-900">Work Category &amp; Tier Mix</h2>
+            <p class="text-xs text-stone-500">Live breakdown of incoming trade work requests</p>
+          </div>
+        </div>
+        <div class="relative h-52">
+          <canvas id="leads-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Tile: Upcoming Follow-Ups -->
+      <section class="section-tile relative bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between" data-tile-id="sec-followups" data-tile-zone="section">
+        <div>
+          <h2 class="text-sm font-semibold text-stone-900">Upcoming Follow-Ups</h2>
+          <p class="text-xs text-stone-500 mb-3">Next scheduled client callbacks</p>
+          <div id="upcoming-followups-list" class="space-y-2.5"></div>
+        </div>
+        <button
+          id="btn-filter-followups"
+          type="button"
+          class="mt-4 w-full py-2 text-xs font-semibold text-[#2D4531] bg-[#F5F4EF] hover:bg-stone-200/80 rounded-lg transition"
+        >
+          Show Only Leads With Follow-Ups
+        </button>
+      </section>
+
+      <!-- Tile: Search & Filter Toolbar -->
+      <section class="section-tile relative lg:col-span-3 bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3" data-tile-id="sec-toolbar" data-tile-zone="section">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
           <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input
               id="search-leads"
               type="text"
-              placeholder="Search email, phone, or trade work..."
-              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24]"
+              placeholder="Search name, email, phone, trade, or notes..."
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
             />
           </div>
 
           <select
             id="filter-scale"
-            aria-label="Filter by project tier"
+            aria-label="Filter by tier"
             class="px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
           >
             <option value="all">All Tiers</option>
@@ -401,15 +506,14 @@
           </select>
 
           <select
-            id="filter-status"
-            aria-label="Filter by lead status"
+            id="filter-contact"
+            aria-label="Filter by contact status"
             class="px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
           >
-            <option value="all">All Statuses</option>
-            <option value="New">New</option>
-            <option value="Contacted">Contacted</option>
-            <option value="Qualified">Qualified</option>
-            <option value="Archived">Archived</option>
+            <option value="all">All Contact States</option>
+            <option value="made">Contact Made</option>
+            <option value="pending">Needs Contact</option>
+            <option value="followup">Has Follow-Up</option>
           </select>
         </div>
 
@@ -422,181 +526,375 @@
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Export CSV</span>
           </button>
-          <button
-            id="btn-add-from-storage"
-            type="button"
-            class="px-3.5 py-2 text-sm font-medium text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition flex items-center gap-1.5"
-          >
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>New Inquiry</span>
-          </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Leads Table -->
-      <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+      <!-- Tile: Client Profiles Table -->
+      <section class="section-tile relative lg:col-span-3 bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden" data-tile-id="sec-table" data-tile-zone="section">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-stone-200 bg-[#F9F8F4] text-xs font-semibold uppercase tracking-wider text-stone-500">
-                <th class="py-3 px-4">Contact</th>
-                <th class="py-3 px-4">Trade Work</th>
-                <th class="py-3 px-4">Scale</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4">Logged</th>
-                <th class="py-3 px-4 text-right">Actions</th>
+                <th class="py-3 px-4">Client Profile</th>
+                <th class="py-3 px-4">Trade Work &amp; Tier</th>
+                <th class="py-3 px-4">Outreach</th>
+                <th class="py-3 px-4">Job Progress</th>
+                <th class="py-3 px-4">Follow-Up</th>
+                <th class="py-3 px-4 text-right">Manage</th>
               </tr>
             </thead>
             <tbody id="leads-tbody" class="divide-y divide-stone-100 text-sm"></tbody>
           </table>
         </div>
 
-        <!-- Empty State -->
         <div id="empty-state" class="hidden py-12 px-4 text-center">
           <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3">
             <i data-lucide="folder-open" class="w-6 h-6"></i>
           </div>
-          <h3 class="text-sm font-semibold text-stone-900">No matching leads found</h3>
-          <p class="text-xs text-stone-500 mt-1">Adjust your search/filters or log a new inquiry.</p>
+          <h3 class="text-sm font-semibold text-stone-900">No matching client profiles</h3>
+          <p class="text-xs text-stone-500 mt-1">Adjust your search or filters, or add a new lead profile.</p>
         </div>
 
-        <!-- Footer Bar -->
         <div class="px-4 py-3 bg-[#F9F8F4] border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-          <span id="showing-count">Showing 0 leads</span>
+          <span id="showing-count">Showing 0 profiles</span>
           <button
             id="btn-clear-all"
             type="button"
             class="text-rose-600 hover:text-rose-700 font-medium transition"
           >
-            Clear All Stored Leads
+            Clear All Profiles
           </button>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
-  <!-- Share Client-Only Inquiry Form Modal (Owner Only) -->
+  <!-- ADD / RESTORE TILE MODAL -->
   <div
-    id="share-modal"
+    id="add-tile-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 p-4"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="share-modal-title"
+    aria-labelledby="add-tile-title"
   >
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-4">
-      <div class="flex items-start justify-between gap-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="add-tile-title" class="text-base font-semibold text-stone-900">Add or Restore Dashboard Tiles</h3>
+        <button id="add-tile-close" type="button" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Hidden Built-in Tiles to Restore -->
+      <div id="hidden-tiles-section" class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Removed Built-In Tiles</p>
+        <div id="hidden-tiles-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Create New Custom Tile -->
+      <form id="custom-tile-form" class="space-y-3 border-t border-stone-200 pt-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Create Custom Tile</p>
         <div>
-          <h3 id="share-modal-title" class="text-base font-semibold text-stone-900">Share Client Inquiry Form</h3>
-          <p class="text-xs text-stone-500 mt-0.5">
-            This link opens only the single-page inquiry form — stored leads and owner KPIs stay hidden.
-          </p>
+          <label for="custom-tile-type" class="block text-xs font-medium text-stone-700 mb-1">Tile Type</label>
+          <select id="custom-tile-type" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white">
+            <option value="counter">KPI Counter Tile (Top Row)</option>
+            <option value="note">Notes / Checklist Tile (Dashboard)</option>
+            <option value="link">Quick Link Tile (Top Row)</option>
+          </select>
+        </div>
+        <div>
+          <label for="custom-tile-title" class="block text-xs font-medium text-stone-700 mb-1">Title *</label>
+          <input id="custom-tile-title" type="text" required placeholder="e.g., Quotes Sent, Materials Checklist, Supplier Portal" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+        </div>
+        <div id="custom-tile-value-wrap">
+          <label for="custom-tile-value" class="block text-xs font-medium text-stone-700 mb-1">Initial Value / Content</label>
+          <input id="custom-tile-value" type="text" placeholder="e.g., 0 or Check lumber order" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="add-tile-cancel" type="button" class="px-4 py-2 text-sm text-stone-700 bg-stone-100 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg">Add Tile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLIENT PROFILE SLIDE-OVER DRAWER (WITH JOB TRACKER) -->
+  <div
+    id="profile-drawer"
+    class="fixed inset-0 z-40 hidden justify-end bg-stone-900/50"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+  >
+    <div class="drawer-animate bg-white w-full max-w-xl h-full overflow-y-auto shadow-2xl border-l border-stone-200 flex flex-col">
+      <div class="pnw-header-bg text-white px-6 py-4 flex items-center justify-between gap-3 sticky top-0 z-10">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-[#FDBA74] font-semibold">Client Profile &amp; Job Tracker</p>
+          <h3 id="drawer-title" class="text-base font-semibold truncate">Lead Details</h3>
         </div>
         <button
-          id="share-modal-close"
+          id="drawer-close"
           type="button"
-          class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition"
-          aria-label="Close share dialog"
+          class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
+          aria-label="Close profile drawer"
         >
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Hosted Base URL Editor (helpful if previewed locally or hosted on custom domain) -->
-      <div>
-        <label for="share-url-input" class="block text-xs font-medium text-stone-700 mb-1">
-          Shareable Client Link (<code class="text-[#D95D24]">#/inquiry</code>)
-        </label>
-        <div class="flex items-center gap-2">
-          <input
-            id="share-url-input"
-            type="url"
-            class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-stone-300 bg-stone-50 text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
-          />
-          <button
-            id="btn-copy-link"
-            type="button"
-            class="px-3 py-2 text-xs font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition shrink-0 flex items-center gap-1.5"
-          >
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>Copy</span>
-          </button>
+      <div class="p-6 space-y-5 flex-1">
+        <!-- Contact Info Card -->
+        <div class="bg-[#F9F8F4] p-4 rounded-xl border border-stone-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Contact Info</h4>
+            <span id="drawer-tier-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="profile-name" class="block text-xs font-medium text-stone-600 mb-1">Client / Business Name</label>
+              <input
+                id="profile-name"
+                type="text"
+                placeholder="Add contact name..."
+                class="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+              />
+            </div>
+            <div>
+              <label for="profile-status" class="block text-xs font-medium text-stone-600 mb-1">Lead Status</label>
+              <select
+                id="profile-status"
+                class="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+              >
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Qualified">Qualified</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Archived">Archived</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1 text-sm">
+            <a id="profile-email-link" href="#" class="inline-flex items-center gap-1.5 text-[#2D4531] font-medium hover:underline">
+              <i data-lucide="mail" class="w-4 h-4 text-[#D95D24]"></i>
+              <span id="profile-email-text"></span>
+            </a>
+            <a id="profile-phone-link" href="#" class="inline-flex items-center gap-1.5 text-[#2D4531] font-medium hover:underline">
+              <i data-lucide="phone" class="w-4 h-4 text-[#D95D24]"></i>
+              <span id="profile-phone-text"></span>
+            </a>
+          </div>
+          <p class="text-xs text-stone-600">
+            <span class="font-medium text-stone-700">Requested Work:</span>
+            <span id="profile-work-type"></span>
+          </p>
+        </div>
+
+        <!-- JOB PROGRESS TRACKER -->
+        <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Job Tracker</h4>
+            <span id="job-progress-summary" class="text-xs font-semibold text-[#2D4531]">0 / 4 Milestones</span>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
+            <div id="job-progress-bar" class="h-full bg-[#D95D24] transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[#F9F8F4] border border-stone-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-sm font-semibold text-stone-900 cursor-pointer">
+                <input id="jt-quoted-done" type="checkbox" class="w-4 h-4 rounded accent-[#D95D24]" />
+                <span>1. Quoted</span>
+              </label>
+              <input id="jt-quoted-date" type="date" aria-label="Quoted date" class="px-2 py-1 text-xs rounded border border-stone-300 bg-white" />
+            </div>
+            <input id="jt-quoted-note" type="text" placeholder="Quote amount, scope sent, or progress note..." class="w-full px-2.5 py-1.5 text-xs rounded border border-stone-300 bg-white" />
+          </div>
+
+          <div class="p-3 rounded-lg bg-[#F9F8F4] border border-stone-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-sm font-semibold text-stone-900 cursor-pointer">
+                <input id="jt-accepted-done" type="checkbox" class="w-4 h-4 rounded accent-[#D95D24]" />
+                <span>2. Job Accepted</span>
+              </label>
+              <input id="jt-accepted-date" type="date" aria-label="Job accepted date" class="px-2 py-1 text-xs rounded border border-stone-300 bg-white" />
+            </div>
+            <input id="jt-accepted-note" type="text" placeholder="Deposit, signed approval, or progress note..." class="w-full px-2.5 py-1.5 text-xs rounded border border-stone-300 bg-white" />
+          </div>
+
+          <div class="p-3 rounded-lg bg-[#F9F8F4] border border-stone-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-sm font-semibold text-stone-900 cursor-pointer">
+                <input id="jt-started-done" type="checkbox" class="w-4 h-4 rounded accent-[#D95D24]" />
+                <span>3. Work Started</span>
+              </label>
+              <input id="jt-started-date" type="date" aria-label="Work started date" class="px-2 py-1 text-xs rounded border border-stone-300 bg-white" />
+            </div>
+            <input id="jt-started-note" type="text" placeholder="Crew on site, materials delivered, or progress note..." class="w-full px-2.5 py-1.5 text-xs rounded border border-stone-300 bg-white" />
+          </div>
+
+          <div class="p-3 rounded-lg bg-[#F9F8F4] border border-stone-200 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="jt-est-completion" class="block text-xs font-semibold text-stone-700 mb-1">4. Estimated Completion Date</label>
+                <input id="jt-est-completion" type="date" class="w-full px-2.5 py-1 text-xs rounded border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="jt-end-date" class="text-xs font-semibold text-stone-700">5. End Date (Finished)</label>
+                  <input id="jt-completed-done" type="checkbox" aria-label="Mark job finished" class="w-3.5 h-3.5 rounded accent-[#2D4531]" />
+                </div>
+                <input id="jt-end-date" type="date" class="w-full px-2.5 py-1 text-xs rounded border border-stone-300 bg-white" />
+              </div>
+            </div>
+            <input id="jt-completion-note" type="text" placeholder="Final walkthrough, inspection, or completion note..." class="w-full px-2.5 py-1.5 text-xs rounded border border-stone-300 bg-white" />
+          </div>
+        </div>
+
+        <!-- Contact Attempts & Contact Made -->
+        <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Contact Tracking</h4>
+            <span class="text-xs font-semibold text-stone-700">
+              Attempts: <span id="profile-attempts-count" class="text-[#D95D24]">0</span>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-stone-50 border border-stone-200">
+            <div>
+              <p class="text-sm font-medium text-stone-900">Contact Made?</p>
+              <p id="profile-contact-made-sub" class="text-xs text-stone-500">Mark once you've spoken with the client</p>
+            </div>
+            <button id="btn-toggle-contact-made" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border transition flex items-center gap-1.5"></button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-attempt-type="Call" class="btn-log-attempt px-3 py-1.5 text-xs font-medium rounded-lg bg-[#2D4531] hover:bg-[#223526] text-white transition flex items-center gap-1.5">
+              <i data-lucide="phone-outgoing" class="w-3.5 h-3.5"></i><span>+ Log Call</span>
+            </button>
+            <button type="button" data-attempt-type="Text" class="btn-log-attempt px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 transition flex items-center gap-1.5">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>+ Log Text</span>
+            </button>
+            <button type="button" data-attempt-type="Email" class="btn-log-attempt px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 transition flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i><span>+ Log Email</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Follow-Up Schedule -->
+        <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Follow-Up Schedule</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="profile-followup-date" class="block text-xs font-medium text-stone-600 mb-1">Next Follow-Up Date</label>
+              <input id="profile-followup-date" type="date" class="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label for="profile-followup-action" class="block text-xs font-medium text-stone-600 mb-1">Follow-Up Action</label>
+              <input id="profile-followup-action" type="text" placeholder="e.g., Site walk-through, send quote" class="w-full px-3 py-1.5 text-sm rounded-lg border border-stone-300 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes & Activity Log -->
+        <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Notes &amp; Activity Log</h4>
+          <div>
+            <label for="profile-notes" class="block text-xs font-medium text-stone-600 mb-1">Scope &amp; General Notes</label>
+            <textarea id="profile-notes" rows="2" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white"></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="profile-new-log" type="text" placeholder="Add a timestamped progress report or note..." class="flex-1 px-3 py-2 text-xs rounded-lg border border-stone-300 bg-white" />
+            <button id="btn-add-log-note" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg transition shrink-0">
+              Add Note
+            </button>
+          </div>
+
+          <div id="profile-activity-list" class="space-y-2 max-h-48 overflow-y-auto pt-1"></div>
         </div>
       </div>
 
-      <!-- QR Code Display -->
-      <div class="flex flex-col items-center justify-center p-4 rounded-xl bg-[#F9F8F4] border border-stone-200">
-        <div id="qrcode-container" class="bg-white p-3 rounded-xl border border-stone-200 shadow-xs"></div>
-        <p class="text-xs text-stone-500 mt-2.5 text-center">
-          Scan to open the KCG Consulting Inquiry Form
-        </p>
+      <div class="px-6 py-4 bg-[#F9F8F4] border-t border-stone-200 flex items-center justify-between gap-3 sticky bottom-0">
+        <button id="btn-drawer-delete" type="button" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition">Delete Profile</button>
+        <button id="btn-drawer-save" type="button" class="px-5 py-2 text-sm font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition shadow-sm">Save Profile &amp; Progress</button>
       </div>
+    </div>
+  </div>
 
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button
-          id="btn-preview-client-mode"
-          type="button"
-          class="px-3.5 py-2 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition flex items-center gap-1.5"
-        >
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span>Preview Client View</span>
-        </button>
-        <button
-          id="btn-download-qr"
-          type="button"
-          class="px-4 py-2 text-xs font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg transition flex items-center gap-1.5"
-        >
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Download QR PNG</span>
+  <!-- ADD LEAD MODAL -->
+  <div id="add-lead-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="add-modal-title" class="text-base font-semibold text-stone-900">Add New Client Profile</h3>
+        <button id="add-modal-close" type="button" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="manual-lead-form" class="space-y-3">
+        <input id="manual-name" type="text" required placeholder="Client or Business Name *" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+        <input id="manual-email" type="email" required placeholder="Email Address *" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+        <input id="manual-phone" type="tel" required placeholder="Phone Number *" class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300" />
+        <select id="manual-work" required class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white">
+          <option value="" disabled selected>Select Trade Work *</option>
+          <option value="Electrical Work">Electrical Work</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="HVAC">HVAC</option>
+          <option value="Bathroom / Kitchen Remodel">Bathroom / Kitchen Remodel</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="manual-tier" required class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white">
+          <option value="Tier 1">Tier 1 — Single Task / Quick Fix</option>
+          <option value="Tier 2">Tier 2 — System Upgrade / Multi-Day</option>
+          <option value="Tier 3">Tier 3 — Full Remodel / Major Build</option>
+        </select>
+        <textarea id="manual-notes" rows="2" placeholder="Location & scope notes..." class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="add-modal-cancel" type="button" class="px-4 py-2 text-sm text-stone-700 bg-stone-100 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg">Create Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHARE CLIENT FORM MODAL -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="share-modal-title" class="text-base font-semibold text-stone-900">Share Client Inquiry Form</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Paste your live Inquiry Form link below to generate a scannable QR code for clients.</p>
+        </div>
+        <button id="share-modal-close" type="button" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label for="share-url-input" class="block text-xs font-medium text-stone-700 mb-1">Client Inquiry Form URL</label>
+        <div class="flex items-center gap-2">
+          <input id="share-url-input" type="url" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-stone-300 bg-stone-50 text-stone-800" />
+          <button id="btn-copy-link" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition shrink-0">Copy</button>
+        </div>
+      </div>
+      <div class="flex flex-col items-center justify-center p-4 rounded-xl bg-[#F9F8F4] border border-stone-200">
+        <div id="qrcode-container" class="bg-white p-3 rounded-xl border border-stone-200"></div>
+        <p class="text-xs text-stone-500 mt-2">Clients only see the single-page inquiry form</p>
+      </div>
+      <div class="flex justify-end">
+        <button id="btn-download-qr" type="button" class="px-4 py-2 text-xs font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Download QR PNG</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Preview Exit Banner (shown only when owner clicks Preview Client View) -->
-  <div id="preview-exit-bar" class="hidden fixed bottom-4 left-4 z-40">
-    <button
-      id="btn-exit-preview"
-      type="button"
-      class="px-3.5 py-2 text-xs font-semibold bg-[#263A29] text-white rounded-full shadow-lg border border-white/20 hover:bg-[#1E2E21] transition flex items-center gap-1.5"
-    >
-      <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-[#FDBA74]"></i>
-      <span>Back to Owner View</span>
-    </button>
-  </div>
-
-  <!-- In-page Confirmation Modal -->
-  <div
-    id="confirm-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-title"
-  >
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-stone-200">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 id="modal-title" class="text-base font-semibold text-stone-900">Confirm Action</h3>
-          <p id="modal-body" class="text-sm text-stone-600 mt-1"></p>
-        </div>
-      </div>
-      <div class="mt-5 flex items-center justify-end gap-2.5">
-        <button
-          id="modal-cancel"
-          type="button"
-          class="px-4 py-2 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition"
-        >
-          Cancel
-        </button>
-        <button
-          id="modal-confirm"
-          type="button"
-          class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition"
-        >
-          Delete
-        </button>
+      <h3 id="modal-title" class="text-base font-semibold text-stone-900">Confirm</h3>
+      <p id="modal-body" class="text-sm text-stone-600 mt-1"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2 text-sm text-stone-700 bg-stone-100 rounded-lg">Cancel</button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 rounded-lg">Delete</button>
       </div>
     </div>
   </div>
@@ -604,91 +902,236 @@
   <script>
     (function () {
       const STORAGE_KEY = 'kcg_consulting_trade_leads_v2';
+      const LAYOUT_KEY = 'kcg_consulting_layout_v1';
+
+      const DEFAULT_KPI_ORDER = ['kpi-total', 'kpi-contact-made', 'kpi-attempts', 'kpi-followups', 'kpi-tiers'];
+      const DEFAULT_SEC_ORDER = ['sec-chart', 'sec-followups', 'sec-toolbar', 'sec-table'];
+      const BUILTIN_LABELS = {
+        'kpi-total': 'Total Profiles',
+        'kpi-contact-made': 'Contact Made',
+        'kpi-attempts': 'Contact Attempts',
+        'kpi-followups': 'Follow-Ups Due',
+        'kpi-tiers': 'Tier Filter',
+        'sec-chart': 'Work Category & Tier Mix Chart',
+        'sec-followups': 'Upcoming Follow-Ups',
+        'sec-toolbar': 'Search & Filters Bar',
+        'sec-table': 'Client Profiles Table'
+      };
+
+      function localDateStr(offsetDays) {
+        const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function defaultJobTracker() {
+        return {
+          quotedDone: false, quotedDate: '', quotedNote: '',
+          acceptedDone: false, acceptedDate: '', acceptedNote: '',
+          startedDone: false, startedDate: '', startedNote: '',
+          estCompletionDate: '', completedDone: false, endDate: '', completionNote: ''
+        };
+      }
 
       const SAMPLE_LEADS = [
         {
           id: 'lead-sample-1',
+          name: 'Mark Henderson',
           email: 'm.henderson@valleybuilders.com',
           phone: '(541) 555-0148',
           workType: 'Electrical Work',
           workScale: 'Tier 2',
           notes: 'Medford — 200A panel upgrade and shop subpanel wiring.',
           status: 'New',
+          contactAttempts: 1,
+          contactMade: false,
+          followUpDate: localDateStr(0),
+          followUpAction: 'Call back for panel photo',
+          jobTracker: {
+            ...defaultJobTracker(),
+            quotedDone: true,
+            quotedDate: localDateStr(-1),
+            quotedNote: 'Sent preliminary estimate for 200A service.'
+          },
+          activityLog: [
+            { channel: 'Call', text: 'Call (Attempt #1) — left voicemail', at: new Date(Date.now() - 3600000 * 4).toISOString() }
+          ],
           createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
         },
         {
           id: 'lead-sample-2',
+          name: 'Sofia Ramirez',
           email: 's.ramirez@cascadeproperties.com',
           phone: '(541) 555-0192',
           workType: 'Bathroom / Kitchen Remodel',
           workScale: 'Tier 3',
           notes: 'Ashland — Full kitchen remodel with plumbing & electrical rough-in.',
-          status: 'Qualified',
-          createdAt: new Date(Date.now() - 86400000).toISOString()
+          status: 'Scheduled',
+          contactAttempts: 3,
+          contactMade: true,
+          followUpDate: localDateStr(3),
+          followUpAction: 'On-site walkthrough',
+          jobTracker: {
+            ...defaultJobTracker(),
+            quotedDone: true, quotedDate: localDateStr(-5), quotedNote: 'Full kitchen quote approved.',
+            acceptedDone: true, acceptedDate: localDateStr(-3), acceptedNote: 'Signed agreement & deposit received.',
+            startedDone: true, startedDate: localDateStr(-1), startedNote: 'Demo & rough-in underway.',
+            estCompletionDate: localDateStr(14)
+          },
+          activityLog: [
+            { channel: 'Email', text: 'Email (Attempt #3) — sent start schedule', at: new Date(Date.now() - 3600000 * 10).toISOString() },
+            { channel: 'Call', text: 'Call (Attempt #2) — confirmed scope & timeline', at: new Date(Date.now() - 3600000 * 18).toISOString() },
+            { channel: 'Text', text: 'Text (Attempt #1) — scheduled intro call', at: new Date(Date.now() - 86400000 * 2).toISOString() }
+          ],
+          createdAt: new Date(Date.now() - 86400000 * 6).toISOString()
         },
         {
           id: 'lead-sample-3',
+          name: 'Jared Miller',
           email: 'j.miller@roguehome.org',
           phone: '(541) 555-0173',
           workType: 'HVAC',
           workScale: 'Tier 1',
           notes: 'Central Point — Heat pump diagnostic & thermostat replacement.',
           status: 'Contacted',
+          contactAttempts: 1,
+          contactMade: true,
+          followUpDate: '',
+          followUpAction: '',
+          jobTracker: defaultJobTracker(),
+          activityLog: [
+            { channel: 'Text', text: 'Text (Attempt #1) — sent available morning slots', at: new Date(Date.now() - 3600000 * 3).toISOString() }
+          ],
           createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
         }
       ];
 
-      // Determine if opened in strict client-only share mode (#/inquiry or ?mode=inquiry)
-      function isClientOnlyRoute() {
-        const hash = window.location.hash.toLowerCase();
-        const params = new URLSearchParams(window.location.search);
-        return hash === '#/inquiry' || hash === '#inquiry' || params.get('mode') === 'inquiry';
-      }
-
-      const strictClientMode = isClientOnlyRoute();
-      let leads = strictClientMode ? [] : loadLeads();
-      let pendingConfirmAction = null;
+      let leads = loadLeads();
+      let layoutState = loadLayout();
+      let editMode = false;
+      let draggedTileId = null;
+      let activeProfileId = null;
+      let pendingConfirm = null;
+      let onlyFollowUps = false;
+      let chartInstance = null;
       let toastTimer = null;
 
-      // DOM References
-      const ownerNav = document.getElementById('owner-nav');
-      const tabInquiry = document.getElementById('tab-inquiry');
-      const tabStorage = document.getElementById('tab-storage');
-      const viewInquiry = document.getElementById('view-inquiry');
-      const viewStorage = document.getElementById('view-storage');
-      const leadCountBadge = document.getElementById('lead-count-badge');
-      const clientSubmittedBanner = document.getElementById('client-submitted-banner');
+      // DOM Elements
+      const kpiGrid = document.getElementById('kpi-grid');
+      const sectionsGrid = document.getElementById('sections-grid');
+      const btnToggleEditLayout = document.getElementById('btn-toggle-edit-layout');
+      const editLayoutBar = document.getElementById('edit-layout-bar');
+      const btnOpenAddTile = document.getElementById('btn-open-add-tile');
+      const btnResetLayout = document.getElementById('btn-reset-layout');
+      const btnDoneEditLayout = document.getElementById('btn-done-edit-layout');
 
-      const leadForm = document.getElementById('lead-form');
-      const inputEmail = document.getElementById('input-email');
-      const inputPhone = document.getElementById('input-phone');
-      const inputWorkType = document.getElementById('input-work-type');
-      const customWorkWrapper = document.getElementById('custom-work-wrapper');
-      const inputCustomWork = document.getElementById('input-custom-work');
-      const inputNotes = document.getElementById('input-notes');
-      const btnResetForm = document.getElementById('btn-reset-form');
-
-      const errorEmail = document.getElementById('error-email');
-      const errorPhone = document.getElementById('error-phone');
-      const errorWorkType = document.getElementById('error-work-type');
-      const errorCustomWork = document.getElementById('error-custom-work');
-      const errorWorkScale = document.getElementById('error-work-scale');
+      const addTileModal = document.getElementById('add-tile-modal');
+      const addTileClose = document.getElementById('add-tile-close');
+      const addTileCancel = document.getElementById('add-tile-cancel');
+      const hiddenTilesSection = document.getElementById('hidden-tiles-section');
+      const hiddenTilesList = document.getElementById('hidden-tiles-list');
+      const customTileForm = document.getElementById('custom-tile-form');
+      const customTileType = document.getElementById('custom-tile-type');
+      const customTileTitle = document.getElementById('custom-tile-title');
+      const customTileValue = document.getElementById('custom-tile-value');
 
       const kpiTotal = document.getElementById('kpi-total');
-      const kpiTier1 = document.getElementById('kpi-tier-1');
-      const kpiTier2 = document.getElementById('kpi-tier-2');
-      const kpiTier3 = document.getElementById('kpi-tier-3');
+      const kpiContactMade = document.getElementById('kpi-contact-made');
+      const kpiContactRate = document.getElementById('kpi-contact-rate');
+      const kpiAttempts = document.getElementById('kpi-attempts');
+      const kpiFollowups = document.getElementById('kpi-followups');
+      const kpiFollowupsSub = document.getElementById('kpi-followups-sub');
+      const kpiT1 = document.getElementById('kpi-t1');
+      const kpiT2 = document.getElementById('kpi-t2');
+      const kpiT3 = document.getElementById('kpi-t3');
 
+      const kpiCardTotal = document.getElementById('kpi-card-total');
+      const kpiCardContactMade = document.getElementById('kpi-card-contact-made');
+      const kpiCardAttempts = document.getElementById('kpi-card-attempts');
+      const kpiCardFollowups = document.getElementById('kpi-card-followups');
+
+      const contactsPanel = document.getElementById('contacts-panel');
+      const contactsPendingBadge = document.getElementById('contacts-pending-badge');
+      const contactsFilterMode = document.getElementById('contacts-filter-mode');
+      const btnCloseContacts = document.getElementById('btn-close-contacts');
+      const contactsPanelList = document.getElementById('contacts-panel-list');
+
+      const outreachPanel = document.getElementById('outreach-panel');
+      const outreachRangeBadge = document.getElementById('outreach-range-badge');
+      const outreachDatePreset = document.getElementById('outreach-date-preset');
+      const outreachCustomDates = document.getElementById('outreach-custom-dates');
+      const outreachStartDate = document.getElementById('outreach-start-date');
+      const outreachEndDate = document.getElementById('outreach-end-date');
+      const btnCloseOutreach = document.getElementById('btn-close-outreach');
+      const outreachCallsCount = document.getElementById('outreach-calls-count');
+      const outreachTextsCount = document.getElementById('outreach-texts-count');
+      const outreachEmailsCount = document.getElementById('outreach-emails-count');
+
+      const followupsPanel = document.getElementById('followups-panel');
+      const followupsRangeBadge = document.getElementById('followups-range-badge');
+      const followupsDatePreset = document.getElementById('followups-date-preset');
+      const followupsCustomDates = document.getElementById('followups-custom-dates');
+      const followupsStartDate = document.getElementById('followups-start-date');
+      const followupsEndDate = document.getElementById('followups-end-date');
+      const btnCloseFollowups = document.getElementById('btn-close-followups');
+      const followupsPanelList = document.getElementById('followups-panel-list');
+
+      const upcomingList = document.getElementById('upcoming-followups-list');
+      const btnFilterFollowups = document.getElementById('btn-filter-followups');
       const searchLeads = document.getElementById('search-leads');
       const filterScale = document.getElementById('filter-scale');
-      const filterStatus = document.getElementById('filter-status');
+      const filterContact = document.getElementById('filter-contact');
       const leadsTbody = document.getElementById('leads-tbody');
       const emptyState = document.getElementById('empty-state');
       const showingCount = document.getElementById('showing-count');
 
-      const btnExportCsv = document.getElementById('btn-export-csv');
-      const btnAddFromStorage = document.getElementById('btn-add-from-storage');
-      const btnClearAll = document.getElementById('btn-clear-all');
+      const profileDrawer = document.getElementById('profile-drawer');
+      const drawerClose = document.getElementById('drawer-close');
+      const drawerTitle = document.getElementById('drawer-title');
+      const drawerTierBadge = document.getElementById('drawer-tier-badge');
+      const profileName = document.getElementById('profile-name');
+      const profileStatus = document.getElementById('profile-status');
+      const profileEmailLink = document.getElementById('profile-email-link');
+      const profileEmailText = document.getElementById('profile-email-text');
+      const profilePhoneLink = document.getElementById('profile-phone-link');
+      const profilePhoneText = document.getElementById('profile-phone-text');
+      const profileWorkType = document.getElementById('profile-work-type');
+
+      const jobProgressSummary = document.getElementById('job-progress-summary');
+      const jobProgressBar = document.getElementById('job-progress-bar');
+      const jtQuotedDone = document.getElementById('jt-quoted-done');
+      const jtQuotedDate = document.getElementById('jt-quoted-date');
+      const jtQuotedNote = document.getElementById('jt-quoted-note');
+      const jtAcceptedDone = document.getElementById('jt-accepted-done');
+      const jtAcceptedDate = document.getElementById('jt-accepted-date');
+      const jtAcceptedNote = document.getElementById('jt-accepted-note');
+      const jtStartedDone = document.getElementById('jt-started-done');
+      const jtStartedDate = document.getElementById('jt-started-date');
+      const jtStartedNote = document.getElementById('jt-started-note');
+      const jtEstCompletion = document.getElementById('jt-est-completion');
+      const jtCompletedDone = document.getElementById('jt-completed-done');
+      const jtEndDate = document.getElementById('jt-end-date');
+      const jtCompletionNote = document.getElementById('jt-completion-note');
+
+      const profileAttemptsCount = document.getElementById('profile-attempts-count');
+      const profileContactMadeSub = document.getElementById('profile-contact-made-sub');
+      const btnToggleContactMade = document.getElementById('btn-toggle-contact-made');
+      const profileFollowupDate = document.getElementById('profile-followup-date');
+      const profileFollowupAction = document.getElementById('profile-followup-action');
+      const profileNotes = document.getElementById('profile-notes');
+      const profileNewLog = document.getElementById('profile-new-log');
+      const btnAddLogNote = document.getElementById('btn-add-log-note');
+      const profileActivityList = document.getElementById('profile-activity-list');
+      const btnDrawerSave = document.getElementById('btn-drawer-save');
+      const btnDrawerDelete = document.getElementById('btn-drawer-delete');
+
+      const addLeadModal = document.getElementById('add-lead-modal');
+      const btnAddLead = document.getElementById('btn-add-lead');
+      const addModalClose = document.getElementById('add-modal-close');
+      const addModalCancel = document.getElementById('add-modal-cancel');
+      const manualLeadForm = document.getElementById('manual-lead-form');
 
       const btnOpenShare = document.getElementById('btn-open-share');
       const shareModal = document.getElementById('share-modal');
@@ -696,11 +1139,10 @@
       const shareUrlInput = document.getElementById('share-url-input');
       const btnCopyLink = document.getElementById('btn-copy-link');
       const btnDownloadQr = document.getElementById('btn-download-qr');
-      const btnPreviewClientMode = document.getElementById('btn-preview-client-mode');
       const qrcodeContainer = document.getElementById('qrcode-container');
-      const previewExitBar = document.getElementById('preview-exit-bar');
-      const btnExitPreview = document.getElementById('btn-exit-preview');
 
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnClearAll = document.getElementById('btn-clear-all');
       const confirmModal = document.getElementById('confirm-modal');
       const modalTitle = document.getElementById('modal-title');
       const modalBody = document.getElementById('modal-body');
@@ -711,38 +1153,225 @@
       const toastIcon = document.getElementById('toast-icon');
       const toastMessage = document.getElementById('toast-message');
 
+      function loadLayout() {
+        try {
+          const raw = localStorage.getItem(LAYOUT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.kpiOrder) && Array.isArray(parsed.secOrder)) {
+              return {
+                kpiOrder: parsed.kpiOrder,
+                secOrder: parsed.secOrder,
+                hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+                customTiles: Array.isArray(parsed.customTiles) ? parsed.customTiles : []
+              };
+            }
+          }
+        } catch (e) {}
+        return {
+          kpiOrder: [...DEFAULT_KPI_ORDER],
+          secOrder: [...DEFAULT_SEC_ORDER],
+          hidden: [],
+          customTiles: []
+        };
+      }
+
+      function saveLayout() {
+        try {
+          localStorage.setItem(LAYOUT_KEY, JSON.stringify(layoutState));
+        } catch (e) {}
+      }
+
+      function createCustomTileElement(tile) {
+        const el = document.createElement('div');
+        el.dataset.tileId = tile.id;
+        if (tile.type === 'note') {
+          el.dataset.tileZone = 'section';
+          el.className = 'section-tile relative bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col gap-2';
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-stone-900">${escapeHtml(tile.title)}</h2>
+              <span class="text-[11px] font-medium text-stone-400">Custom Note</span>
+            </div>
+            <textarea
+              data-custom-note="${escapeHtml(tile.id)}"
+              rows="4"
+              placeholder="Write notes, reminders, or checklists..."
+              class="w-full px-3 py-2 text-xs rounded-lg border border-stone-200 bg-[#F9F8F4] text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+            >${escapeHtml(tile.value || '')}</textarea>
+          `;
+        } else if (tile.type === 'link') {
+          el.dataset.tileZone = 'kpi';
+          el.className = 'kpi-tile relative';
+          const href = tile.value && /^https?:\/\//i.test(tile.value) ? tile.value : 'https://' + (tile.value || 'example.com');
+          el.innerHTML = `
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="card-lift block w-full h-full bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+                <span class="truncate">${escapeHtml(tile.title)}</span>
+                <i data-lucide="external-link" class="w-4 h-4 text-[#D95D24] shrink-0"></i>
+              </div>
+              <p class="text-sm font-semibold text-[#2D4531] mt-2 truncate">${escapeHtml(tile.value || 'Open Link')}</p>
+              <p class="text-[11px] text-stone-400 mt-0.5">Quick link tile</p>
+            </a>
+          `;
+        } else {
+          el.dataset.tileZone = 'kpi';
+          el.className = 'kpi-tile relative';
+          const num = parseInt(tile.value, 10) || 0;
+          el.innerHTML = `
+            <div class="card-lift h-full bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+                <span class="truncate">${escapeHtml(tile.title)}</span>
+                <i data-lucide="hash" class="w-4 h-4 text-[#2D4531] shrink-0"></i>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-1.5">
+                <p class="text-2xl font-bold text-stone-900" data-counter-val="${escapeHtml(tile.id)}">${num}</p>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-counter-step="-1" data-tile-id="${escapeHtml(tile.id)}" class="w-6 h-6 rounded bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700">-</button>
+                  <button type="button" data-counter-step="1" data-tile-id="${escapeHtml(tile.id)}" class="w-6 h-6 rounded bg-[#2D4531] hover:bg-[#223526] text-xs font-bold text-white">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        return el;
+      }
+
+      function applyLayout() {
+        // Ensure custom tiles exist in DOM
+        layoutState.customTiles.forEach((tile) => {
+          if (!document.querySelector(`[data-tile-id="${tile.id}"]`)) {
+            const el = createCustomTileElement(tile);
+            if (tile.type === 'note') sectionsGrid.appendChild(el);
+            else kpiGrid.appendChild(el);
+          }
+        });
+
+        // Reorder KPI tiles
+        layoutState.kpiOrder.forEach((id) => {
+          const el = kpiGrid.querySelector(`[data-tile-id="${id}"]`);
+          if (el) kpiGrid.appendChild(el);
+        });
+
+        // Reorder Section tiles
+        layoutState.secOrder.forEach((id) => {
+          const el = sectionsGrid.querySelector(`[data-tile-id="${id}"]`);
+          if (el) sectionsGrid.appendChild(el);
+        });
+
+        // Visibility & Edit Controls
+        document.querySelectorAll('.kpi-tile, .section-tile').forEach((el) => {
+          const id = el.dataset.tileId;
+          const isHidden = layoutState.hidden.includes(id);
+          el.classList.toggle('hidden', isHidden);
+
+          const existingCtrl = el.querySelector('.tile-edit-controls');
+          if (existingCtrl) existingCtrl.remove();
+
+          if (editMode && !isHidden) {
+            el.classList.add('edit-mode-tile');
+            el.setAttribute('draggable', 'true');
+            const zone = el.dataset.tileZone;
+            const ctrl = document.createElement('div');
+            ctrl.className = 'tile-edit-controls absolute top-2 right-2 z-20 flex items-center gap-1 bg-white/95 border border-stone-300 rounded-lg p-0.5 shadow-sm';
+            ctrl.innerHTML = `
+              <button type="button" data-move="prev" data-tile-id="${escapeHtml(id)}" data-zone="${zone}" class="px-1.5 py-0.5 text-[11px] font-bold text-stone-700 hover:bg-stone-100 rounded" title="Move backward">${zone === 'kpi' ? '◀' : '▲'}</button>
+              <button type="button" data-move="next" data-tile-id="${escapeHtml(id)}" data-zone="${zone}" class="px-1.5 py-0.5 text-[11px] font-bold text-stone-700 hover:bg-stone-100 rounded" title="Move forward">${zone === 'kpi' ? '▶' : '▼'}</button>
+              <button type="button" data-remove-tile="${escapeHtml(id)}" class="px-1.5 py-0.5 text-[11px] font-bold text-rose-600 hover:bg-rose-50 rounded" title="Remove tile">×</button>
+            `;
+            el.appendChild(ctrl);
+          } else {
+            el.classList.remove('edit-mode-tile');
+            el.removeAttribute('draggable');
+          }
+        });
+
+        editLayoutBar.classList.toggle('hidden', !editMode);
+        refreshIcons();
+      }
+
+      function moveTile(id, zone, dir) {
+        const arr = zone === 'kpi' ? layoutState.kpiOrder : layoutState.secOrder;
+        const visible = arr.filter((tid) => !layoutState.hidden.includes(tid));
+        const visIdx = visible.indexOf(id);
+        if (visIdx === -1) return;
+        const swapWith = dir === 'prev' ? visIdx - 1 : visIdx + 1;
+        if (swapWith < 0 || swapWith >= visible.length) return;
+        const aIdx = arr.indexOf(visible[visIdx]);
+        const bIdx = arr.indexOf(visible[swapWith]);
+        [arr[aIdx], arr[bIdx]] = [arr[bIdx], arr[aIdx]];
+        saveLayout();
+        applyLayout();
+      }
+
+      function removeTile(id) {
+        if (id.startsWith('custom-')) {
+          layoutState.customTiles = layoutState.customTiles.filter((t) => t.id !== id);
+          layoutState.kpiOrder = layoutState.kpiOrder.filter((x) => x !== id);
+          layoutState.secOrder = layoutState.secOrder.filter((x) => x !== id);
+          const el = document.querySelector(`[data-tile-id="${id}"]`);
+          if (el) el.remove();
+        } else if (!layoutState.hidden.includes(id)) {
+          layoutState.hidden.push(id);
+        }
+        saveLayout();
+        applyLayout();
+        showToast('Tile removed. Use "Add Tile" to restore anytime.', 'success');
+      }
+
+      function renderHiddenTilesList() {
+        if (layoutState.hidden.length === 0) {
+          hiddenTilesSection.classList.add('hidden');
+          return;
+        }
+        hiddenTilesSection.classList.remove('hidden');
+        hiddenTilesList.innerHTML = layoutState.hidden
+          .map(
+            (id) => `
+            <button type="button" data-restore-tile="${escapeHtml(id)}" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F5F4EF] border border-stone-300 hover:border-[#D95D24] text-stone-800 transition flex items-center gap-1">
+              <span>+ ${escapeHtml(BUILTIN_LABELS[id] || id)}</span>
+            </button>
+          `
+          )
+          .join('');
+      }
+
+      function normalizeLead(l) {
+        return {
+          id: l.id || 'lead-' + Date.now(),
+          name: l.name || '',
+          email: l.email || '',
+          phone: l.phone || '',
+          workType: l.workType || 'Other',
+          workScale: l.workScale || 'Tier 1',
+          notes: l.notes || '',
+          status: l.status || 'New',
+          contactAttempts: Number(l.contactAttempts) || 0,
+          contactMade: Boolean(l.contactMade),
+          followUpDate: l.followUpDate || '',
+          followUpAction: l.followUpAction || '',
+          jobTracker: { ...defaultJobTracker(), ...(l.jobTracker || {}) },
+          activityLog: Array.isArray(l.activityLog) ? l.activityLog : [],
+          createdAt: l.createdAt || new Date().toISOString()
+        };
+      }
+
       function loadLeads() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
+            if (Array.isArray(parsed)) return parsed.map(normalizeLead);
           }
-        } catch (err) {
-          // Ignore storage errors in restricted environments
-        }
+        } catch (e) {}
         saveLeads(SAMPLE_LEADS);
-        return [...SAMPLE_LEADS];
+        return SAMPLE_LEADS.map(normalizeLead);
       }
 
       function saveLeads(data) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (err) {
-          // Fallback to in-memory only
-        }
-      }
-
-      function appendLeadInClientMode(newLead) {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const existing = raw ? JSON.parse(raw) : [];
-          const list = Array.isArray(existing) ? existing : [];
-          list.unshift(newLead);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch (err) {
-          // Ignore storage errors in restricted environments
-        }
+        } catch (e) {}
       }
 
       function escapeHtml(str) {
@@ -752,6 +1381,12 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
       }
 
       function showToast(message, type) {
@@ -767,42 +1402,7 @@
         toastTimer = setTimeout(() => {
           toastEl.classList.add('hidden');
           toastEl.classList.remove('flex');
-        }, 3200);
-      }
-
-      function refreshIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      }
-
-      function switchTab(tab) {
-        if (strictClientMode) return;
-        if (tab === 'inquiry') {
-          viewInquiry.classList.remove('hidden');
-          viewStorage.classList.add('hidden');
-          tabInquiry.className =
-            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 bg-[#D95D24] text-white shadow-sm';
-          tabStorage.className =
-            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 text-stone-200 hover:text-white';
-        } else {
-          viewInquiry.classList.add('hidden');
-          viewStorage.classList.remove('hidden');
-          tabStorage.className =
-            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 bg-[#D95D24] text-white shadow-sm';
-          tabInquiry.className =
-            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 text-stone-200 hover:text-white';
-          renderStorage();
-        }
-      }
-
-      function updateCounters() {
-        if (strictClientMode) return;
-        leadCountBadge.textContent = String(leads.length);
-        kpiTotal.textContent = String(leads.length);
-        kpiTier1.textContent = String(leads.filter((l) => l.workScale === 'Tier 1').length);
-        kpiTier2.textContent = String(leads.filter((l) => l.workScale === 'Tier 2').length);
-        kpiTier3.textContent = String(leads.filter((l) => l.workScale === 'Tier 3').length);
+        }, 3000);
       }
 
       function tierBadgeClass(scale) {
@@ -811,449 +1411,764 @@
         return 'bg-emerald-100 text-[#263A29] border-emerald-200';
       }
 
-      function formatDate(iso) {
-        try {
-          const d = new Date(iso);
-          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-        } catch (e) {
-          return '';
+      function getJobStageLabel(jt) {
+        if (!jt) return { label: 'Inquiry', cls: 'bg-stone-100 text-stone-600' };
+        if (jt.completedDone || jt.endDate) return { label: 'Completed', cls: 'bg-emerald-100 text-emerald-800' };
+        if (jt.startedDone) return { label: 'Work Started', cls: 'bg-orange-100 text-[#9A3412]' };
+        if (jt.acceptedDone) return { label: 'Accepted', cls: 'bg-amber-100 text-amber-800' };
+        if (jt.quotedDone) return { label: 'Quoted', cls: 'bg-sky-100 text-sky-800' };
+        return { label: 'Inquiry', cls: 'bg-stone-100 text-stone-600' };
+      }
+
+      function getPendingUpdates(lead) {
+        const pending = [];
+        if (!lead.contactMade) pending.push('Needs Contact');
+        if (!lead.followUpDate && lead.status !== 'Completed' && lead.status !== 'Archived') pending.push('Needs Follow-Up Date');
+        const jt = lead.jobTracker || {};
+        if (!jt.quotedDone && lead.status !== 'Completed' && lead.status !== 'Archived') pending.push('Needs Quote');
+        return pending;
+      }
+
+      function renderContactsPanel() {
+        const pendingTotal = leads.filter((l) => getPendingUpdates(l).length > 0).length;
+        contactsPendingBadge.textContent = `${pendingTotal} pending update${pendingTotal === 1 ? '' : 's'}`;
+        const mode = contactsFilterMode.value;
+        const list = mode === 'pending' ? leads.filter((l) => getPendingUpdates(l).length > 0) : leads;
+
+        if (list.length === 0) {
+          contactsPanelList.innerHTML = '<p class="text-xs text-stone-500 p-4">No contacts match this view.</p>';
+          return;
         }
+
+        contactsPanelList.innerHTML = list
+          .map((l) => {
+            const stage = getJobStageLabel(l.jobTracker);
+            const pending = getPendingUpdates(l);
+            const pendingHtml =
+              pending.length > 0
+                ? pending.map((p) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">${escapeHtml(p)}</span>`).join('')
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Up to Date</span>';
+            const followUpText = l.followUpDate
+              ? `<span class="font-medium text-stone-800">${escapeHtml(l.followUpDate)}</span>${l.followUpAction ? ' · ' + escapeHtml(l.followUpAction) : ''}`
+              : '<span class="text-amber-700 font-medium">No follow-up date set</span>';
+
+            return `
+              <div class="p-3.5 hover:bg-stone-50/80 transition flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-semibold text-stone-900">${escapeHtml(l.name || l.email)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-stone-100 text-stone-700">Status: ${escapeHtml(l.status)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stage.cls}">${escapeHtml(stage.label)}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 text-xs text-stone-600">
+                    <a href="mailto:${escapeHtml(l.email)}" class="hover:underline text-[#2D4531]">${escapeHtml(l.email)}</a>
+                    <a href="tel:${escapeHtml(l.phone.replace(/[^\d+]/g, ''))}" class="hover:underline text-[#2D4531]">${escapeHtml(l.phone)}</a>
+                    <span class="text-stone-400">|</span>
+                    <span>Follow-up: ${followUpText}</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <div class="flex flex-wrap items-center gap-1">${pendingHtml}</div>
+                  <button type="button" data-action="open-profile" data-id="${escapeHtml(l.id)}" class="px-3 py-1.5 text-xs font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition">Update</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function inferChannel(entry) {
+        if (entry.channel) return entry.channel;
+        const t = (entry.text || '').toLowerCase();
+        if (t.startsWith('call')) return 'Call';
+        if (t.startsWith('text')) return 'Text';
+        if (t.startsWith('email')) return 'Email';
+        return null;
+      }
+
+      function renderOutreachBreakdown() {
+        const preset = outreachDatePreset.value;
+        const now = new Date();
+        let startMs = null;
+        let endMs = null;
+        let badgeText = 'All Time';
+
+        if (preset === 'today') {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          startMs = d.getTime();
+          endMs = startMs + 86400000 - 1;
+          badgeText = 'Today';
+        } else if (preset === '7d') {
+          startMs = now.getTime() - 7 * 86400000;
+          endMs = now.getTime();
+          badgeText = 'Last 7 Days';
+        } else if (preset === '30d') {
+          startMs = now.getTime() - 30 * 86400000;
+          endMs = now.getTime();
+          badgeText = 'Last 30 Days';
+        } else if (preset === 'custom') {
+          if (outreachStartDate.value) startMs = new Date(outreachStartDate.value + 'T00:00:00').getTime();
+          if (outreachEndDate.value) endMs = new Date(outreachEndDate.value + 'T23:59:59').getTime();
+          badgeText = 'Custom Range';
+        }
+
+        let calls = 0, texts = 0, emails = 0;
+        leads.forEach((lead) => {
+          (lead.activityLog || []).forEach((entry) => {
+            const ch = inferChannel(entry);
+            if (!ch) return;
+            const ts = new Date(entry.at).getTime();
+            if (startMs !== null && ts < startMs) return;
+            if (endMs !== null && ts > endMs) return;
+            if (ch === 'Call') calls++;
+            else if (ch === 'Text') texts++;
+            else if (ch === 'Email') emails++;
+          });
+        });
+
+        outreachRangeBadge.textContent = badgeText;
+        outreachCallsCount.textContent = String(calls);
+        outreachTextsCount.textContent = String(texts);
+        outreachEmailsCount.textContent = String(emails);
+      }
+
+      function followUpMatchesRange(lead) {
+        if (!lead.followUpDate || lead.status === 'Completed' || lead.status === 'Archived') return false;
+        const preset = followupsDatePreset.value;
+        const today = localDateStr(0);
+        const fDate = lead.followUpDate;
+        if (preset === 'today') return fDate === today;
+        if (preset === 'overdue_today') return fDate <= today;
+        if (preset === '7d') return fDate >= today && fDate <= localDateStr(7);
+        if (preset === '30d') return fDate >= today && fDate <= localDateStr(30);
+        if (preset === 'custom') {
+          const s = followupsStartDate.value;
+          const e = followupsEndDate.value;
+          if (s && fDate < s) return false;
+          if (e && fDate > e) return false;
+          return true;
+        }
+        return true;
+      }
+
+      function renderFollowupsPanel() {
+        const labels = {
+          today: 'Due Today', overdue_today: 'Overdue & Today', '7d': 'Next 7 Days',
+          '30d': 'Next 30 Days', all: 'All Scheduled', custom: 'Custom Range'
+        };
+        followupsRangeBadge.textContent = labels[followupsDatePreset.value] || 'Due Today';
+        const matching = leads.filter(followUpMatchesRange).sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
+        if (matching.length === 0) {
+          followupsPanelList.innerHTML = '<p class="col-span-full text-xs text-stone-500 bg-[#F9F8F4] p-4 rounded-xl border border-stone-200">No follow-up tasks due in this date range.</p>';
+          return;
+        }
+        const today = localDateStr(0);
+        followupsPanelList.innerHTML = matching
+          .map((l) => {
+            const isOverdue = l.followUpDate < today;
+            const isToday = l.followUpDate === today;
+            const cls = isOverdue ? 'bg-rose-100 text-rose-800' : isToday ? 'bg-[#D95D24] text-white' : 'bg-amber-100 text-amber-800';
+            return `
+              <button type="button" data-action="open-profile" data-id="${escapeHtml(l.id)}" class="text-left p-3.5 rounded-xl bg-[#F9F8F4] border border-stone-200 hover:border-[#D95D24] transition flex flex-col justify-between gap-2">
+                <div class="flex items-start justify-between gap-2 w-full">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-stone-900 truncate">${escapeHtml(l.name || l.email)}</p>
+                    <p class="text-[11px] text-stone-500 truncate">${escapeHtml(l.workType)} · ${escapeHtml(l.workScale)}</p>
+                  </div>
+                  <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full shrink-0 ${cls}">${isToday ? 'Today' : escapeHtml(l.followUpDate)}</span>
+                </div>
+                <p class="text-xs text-stone-700 font-medium truncate w-full">${escapeHtml(l.followUpAction || 'Scheduled follow-up')}</p>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function updateKpis() {
+        const total = leads.length;
+        const made = leads.filter((l) => l.contactMade).length;
+        const attempts = leads.reduce((sum, l) => sum + (l.contactAttempts || 0), 0);
+        const today = localDateStr(0);
+        const dueToday = leads.filter((l) => l.followUpDate === today && l.status !== 'Completed' && l.status !== 'Archived').length;
+        const totalScheduled = leads.filter((l) => Boolean(l.followUpDate) && l.status !== 'Completed' && l.status !== 'Archived').length;
+        const rate = total > 0 ? Math.round((made / total) * 100) : 0;
+
+        kpiTotal.textContent = String(total);
+        kpiContactMade.textContent = String(made);
+        kpiContactRate.textContent = `${rate}% reach · View log`;
+        kpiAttempts.textContent = String(attempts);
+        kpiFollowups.textContent = String(dueToday);
+        kpiFollowupsSub.textContent = `${totalScheduled} total scheduled · Filter ▾`;
+        kpiT1.textContent = String(leads.filter((l) => l.workScale === 'Tier 1').length);
+        kpiT2.textContent = String(leads.filter((l) => l.workScale === 'Tier 2').length);
+        kpiT3.textContent = String(leads.filter((l) => l.workScale === 'Tier 3').length);
+
+        kpiCardFollowups.classList.toggle('ring-2', onlyFollowUps);
+        kpiCardFollowups.classList.toggle('ring-[#D95D24]', onlyFollowUps);
+      }
+
+      function renderChart() {
+        const canvas = document.getElementById('leads-chart');
+        if (!canvas || !window.Chart) return;
+        const categories = ['Electrical Work', 'Plumbing', 'HVAC', 'Bathroom / Kitchen Remodel', 'Other'];
+        const counts = categories.map((cat) =>
+          cat === 'Other'
+            ? leads.filter((l) => !categories.slice(0, 4).includes(l.workType)).length
+            : leads.filter((l) => l.workType === cat).length
+        );
+        if (chartInstance) {
+          chartInstance.data.datasets[0].data = counts;
+          chartInstance.update();
+          return;
+        }
+        chartInstance = new window.Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: ['Electrical', 'Plumbing', 'HVAC', 'Bath / Kitchen', 'Other'],
+            datasets: [{ label: 'Leads', data: counts, backgroundColor: ['#263A29', '#3B523E', '#D95D24', '#EA7B44', '#78716C'], borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0, color: '#57534E' }, grid: { color: '#E7E5E4' } },
+              x: { ticks: { color: '#57534E' }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      function renderUpcomingFollowups() {
+        const withDates = leads
+          .filter((l) => l.followUpDate && l.status !== 'Completed' && l.status !== 'Archived')
+          .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate))
+          .slice(0, 3);
+        if (withDates.length === 0) {
+          upcomingList.innerHTML = '<p class="text-xs text-stone-400 italic py-4">No follow-ups scheduled yet.</p>';
+          return;
+        }
+        upcomingList.innerHTML = withDates
+          .map(
+            (l) => `
+            <button type="button" data-action="open-profile" data-id="${escapeHtml(l.id)}" class="w-full text-left p-2.5 rounded-lg border border-stone-200 hover:border-[#D95D24] bg-[#F9F8F4] transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-stone-900 truncate">${escapeHtml(l.name || l.email)}</p>
+                <p class="text-[11px] text-stone-500 truncate">${escapeHtml(l.followUpAction || l.workType)}</p>
+              </div>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-amber-100 text-amber-800 shrink-0">${escapeHtml(l.followUpDate)}</span>
+            </button>
+          `
+          )
+          .join('');
       }
 
       function getFilteredLeads() {
-        const query = searchLeads.value.trim().toLowerCase();
+        const q = searchLeads.value.trim().toLowerCase();
         const scaleVal = filterScale.value;
-        const statusVal = filterStatus.value;
-
-        return leads.filter((lead) => {
-          if (scaleVal !== 'all' && lead.workScale !== scaleVal) return false;
-          if (statusVal !== 'all' && lead.status !== statusVal) return false;
-          if (query) {
-            const haystack = `${lead.email} ${lead.phone} ${lead.workType} ${lead.notes || ''}`.toLowerCase();
-            if (!haystack.includes(query)) return false;
+        const contactVal = filterContact.value;
+        return leads.filter((l) => {
+          if (onlyFollowUps && !followUpMatchesRange(l)) return false;
+          if (scaleVal !== 'all' && l.workScale !== scaleVal) return false;
+          if (contactVal === 'made' && !l.contactMade) return false;
+          if (contactVal === 'pending' && l.contactMade) return false;
+          if (contactVal === 'followup' && !l.followUpDate) return false;
+          if (q) {
+            const hay = `${l.name} ${l.email} ${l.phone} ${l.workType} ${l.notes} ${l.followUpAction}`.toLowerCase();
+            if (!hay.includes(q)) return false;
           }
           return true;
         });
       }
 
-      function renderStorage() {
-        if (strictClientMode) return;
-        updateCounters();
+      function renderDashboard() {
+        updateKpis();
+        renderContactsPanel();
+        renderOutreachBreakdown();
+        renderFollowupsPanel();
+        renderChart();
+        renderUpcomingFollowups();
+
         const filtered = getFilteredLeads();
         leadsTbody.innerHTML = '';
-
         if (filtered.length === 0) {
           emptyState.classList.remove('hidden');
         } else {
           emptyState.classList.add('hidden');
-          const rowsHtml = filtered
-            .map((lead) => {
-              const notesHtml = lead.notes
-                ? `<p class="text-xs text-stone-500 mt-0.5 line-clamp-1" title="${escapeHtml(lead.notes)}">${escapeHtml(lead.notes)}</p>`
-                : '';
+          leadsTbody.innerHTML = filtered
+            .map((l) => {
+              const displayName = l.name ? `<div class="font-semibold text-stone-900">${escapeHtml(l.name)}</div>` : '';
+              const contactBadge = l.contactMade
+                ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Contact Made</span>'
+                : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600">Not Reached</span>';
+              const stage = getJobStageLabel(l.jobTracker);
+              const estLine = l.jobTracker && l.jobTracker.estCompletionDate ? `<div class="text-[11px] text-stone-500 mt-1">Est: ${escapeHtml(l.jobTracker.estCompletionDate)}</div>` : '';
+              const followUpHtml = l.followUpDate
+                ? `<div class="text-xs font-medium text-stone-800">${escapeHtml(l.followUpDate)}</div><div class="text-[11px] text-stone-500 truncate max-w-[140px]">${escapeHtml(l.followUpAction || 'Callback')}</div>`
+                : '<span class="text-xs text-stone-400">—</span>';
               return `
-                <tr class="hover:bg-stone-50/80 transition">
-                  <td class="py-3.5 px-4 align-top">
-                    <div class="font-medium text-stone-900">${escapeHtml(lead.email)}</div>
-                    <div class="text-xs text-stone-500 mt-0.5">${escapeHtml(lead.phone)}</div>
-                  </td>
-                  <td class="py-3.5 px-4 align-top">
-                    <div class="font-medium text-stone-800">${escapeHtml(lead.workType)}</div>
-                    ${notesHtml}
-                  </td>
-                  <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${tierBadgeClass(lead.workScale)}">
-                      ${escapeHtml(lead.workScale)}
-                    </span>
-                  </td>
-                  <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                    <select
-                      data-action="status"
-                      data-id="${escapeHtml(lead.id)}"
-                      aria-label="Update status for ${escapeHtml(lead.email)}"
-                      class="text-xs font-medium rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
-                    >
-                      <option value="New" ${lead.status === 'New' ? 'selected' : ''}>New</option>
-                      <option value="Contacted" ${lead.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
-                      <option value="Qualified" ${lead.status === 'Qualified' ? 'selected' : ''}>Qualified</option>
-                      <option value="Archived" ${lead.status === 'Archived' ? 'selected' : ''}>Archived</option>
-                    </select>
-                  </td>
-                  <td class="py-3.5 px-4 align-top whitespace-nowrap text-xs text-stone-500">
-                    ${escapeHtml(formatDate(lead.createdAt))}
-                  </td>
-                  <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      data-action="delete"
-                      data-id="${escapeHtml(lead.id)}"
-                      class="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
-                      title="Delete lead"
-                      aria-label="Delete lead ${escapeHtml(lead.email)}"
-                    >
-                      <i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>
-                    </button>
-                  </td>
+                <tr class="hover:bg-stone-50/90 transition">
+                  <td class="py-3.5 px-4 align-top">${displayName}<div class="text-xs font-medium text-stone-800">${escapeHtml(l.email)}</div><div class="text-xs text-stone-500">${escapeHtml(l.phone)}</div></td>
+                  <td class="py-3.5 px-4 align-top"><div class="font-medium text-stone-800">${escapeHtml(l.workType)}</div><span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tierBadgeClass(l.workScale)}">${escapeHtml(l.workScale)}</span></td>
+                  <td class="py-3.5 px-4 align-top">${contactBadge}<div class="text-[11px] text-stone-500 mt-1">${l.contactAttempts} attempt${l.contactAttempts === 1 ? '' : 's'}</div></td>
+                  <td class="py-3.5 px-4 align-top"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stage.cls}">${escapeHtml(stage.label)}</span>${estLine}</td>
+                  <td class="py-3.5 px-4 align-top">${followUpHtml}</td>
+                  <td class="py-3.5 px-4 align-top text-right whitespace-nowrap"><button type="button" data-action="open-profile" data-id="${escapeHtml(l.id)}" class="px-3 py-1.5 text-xs font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition">Open Profile</button></td>
                 </tr>
               `;
             })
             .join('');
-          leadsTbody.innerHTML = rowsHtml;
         }
-
-        showingCount.textContent = `Showing ${filtered.length} of ${leads.length} lead${leads.length === 1 ? '' : 's'}`;
+        showingCount.textContent = `Showing ${filtered.length} of ${leads.length} profile${leads.length === 1 ? '' : 's'}`;
         btnClearAll.classList.toggle('hidden', leads.length === 0);
         refreshIcons();
       }
 
-      function clearFormErrors() {
-        [errorEmail, errorPhone, errorWorkType, errorCustomWork, errorWorkScale].forEach((el) =>
-          el.classList.add('hidden')
-        );
+      function updateDrawerProgressUI() {
+        const doneCount = [jtQuotedDone.checked, jtAcceptedDone.checked, jtStartedDone.checked, jtCompletedDone.checked || Boolean(jtEndDate.value)].filter(Boolean).length;
+        jobProgressSummary.textContent = `${doneCount} / 4 Milestones`;
+        jobProgressBar.style.width = `${doneCount * 25}%`;
       }
 
-      function resetForm() {
-        leadForm.reset();
-        customWorkWrapper.classList.add('hidden');
-        clearFormErrors();
+      function renderContactMadeButton(made) {
+        if (made) {
+          btnToggleContactMade.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-900 transition flex items-center gap-1.5';
+          btnToggleContactMade.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Yes — Contact Made</span>';
+          profileContactMadeSub.textContent = 'Client has been reached';
+        } else {
+          btnToggleContactMade.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 transition flex items-center gap-1.5';
+          btnToggleContactMade.innerHTML = '<i data-lucide="circle" class="w-3.5 h-3.5"></i><span>Mark Contact Made</span>';
+          profileContactMadeSub.textContent = 'Not reached yet';
+        }
+        refreshIcons();
       }
 
-      function validateForm() {
-        clearFormErrors();
-        let valid = true;
-
-        const emailVal = inputEmail.value.trim();
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(emailVal)) {
-          errorEmail.classList.remove('hidden');
-          valid = false;
+      function renderActivityLog(lead) {
+        if (!lead.activityLog || lead.activityLog.length === 0) {
+          profileActivityList.innerHTML = '<p class="text-xs text-stone-400 italic">No outreach or notes logged yet.</p>';
+          return;
         }
-
-        const phoneVal = inputPhone.value.trim();
-        const digitsOnly = phoneVal.replace(/\D/g, '');
-        if (digitsOnly.length < 7) {
-          errorPhone.classList.remove('hidden');
-          valid = false;
-        }
-
-        let workTypeVal = inputWorkType.value;
-        if (!workTypeVal) {
-          errorWorkType.classList.remove('hidden');
-          valid = false;
-        } else if (workTypeVal === 'Other') {
-          const customVal = inputCustomWork.value.trim();
-          if (!customVal) {
-            errorCustomWork.classList.remove('hidden');
-            valid = false;
-          } else {
-            workTypeVal = customVal;
-          }
-        }
-
-        const selectedScaleEl = leadForm.querySelector('input[name="workScale"]:checked');
-        const workScaleVal = selectedScaleEl ? selectedScaleEl.value : '';
-        if (!workScaleVal) {
-          errorWorkScale.classList.remove('hidden');
-          valid = false;
-        }
-
-        return valid
-          ? {
-              email: emailVal,
-              phone: phoneVal,
-              workType: workTypeVal,
-              workScale: workScaleVal,
-              notes: inputNotes.value.trim()
-            }
-          : null;
+        profileActivityList.innerHTML = lead.activityLog
+          .map((item) => `<div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs flex items-start justify-between gap-2"><span class="text-stone-800">${escapeHtml(item.text)}</span><span class="text-[11px] text-stone-400 shrink-0">${escapeHtml(new Date(item.at).toLocaleDateString())}</span></div>`)
+          .join('');
       }
 
-      function buildDefaultShareUrl() {
-        const href = window.location.href;
-        if (href.startsWith('http://') || href.startsWith('https://')) {
-          return href.split('#')[0].split('?')[0] + '#/inquiry';
-        }
-        return 'https://kcgconsulting.com/inquiry#/inquiry';
+      function openProfileDrawer(leadId) {
+        const lead = leads.find((l) => l.id === leadId);
+        if (!lead) return;
+        activeProfileId = leadId;
+        drawerTitle.textContent = lead.name || lead.email;
+        drawerTierBadge.textContent = lead.workScale;
+        drawerTierBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${tierBadgeClass(lead.workScale)}`;
+        profileName.value = lead.name || '';
+        profileStatus.value = lead.status || 'New';
+        profileEmailText.textContent = lead.email;
+        profileEmailLink.href = `mailto:${lead.email}`;
+        profilePhoneText.textContent = lead.phone;
+        profilePhoneLink.href = `tel:${lead.phone.replace(/[^\d+]/g, '')}`;
+        profileWorkType.textContent = lead.workType;
+        const jt = lead.jobTracker || defaultJobTracker();
+        jtQuotedDone.checked = Boolean(jt.quotedDone); jtQuotedDate.value = jt.quotedDate || ''; jtQuotedNote.value = jt.quotedNote || '';
+        jtAcceptedDone.checked = Boolean(jt.acceptedDone); jtAcceptedDate.value = jt.acceptedDate || ''; jtAcceptedNote.value = jt.acceptedNote || '';
+        jtStartedDone.checked = Boolean(jt.startedDone); jtStartedDate.value = jt.startedDate || ''; jtStartedNote.value = jt.startedNote || '';
+        jtEstCompletion.value = jt.estCompletionDate || ''; jtCompletedDone.checked = Boolean(jt.completedDone); jtEndDate.value = jt.endDate || ''; jtCompletionNote.value = jt.completionNote || '';
+        updateDrawerProgressUI();
+        profileAttemptsCount.textContent = String(lead.contactAttempts || 0);
+        renderContactMadeButton(lead.contactMade);
+        profileFollowupDate.value = lead.followUpDate || '';
+        profileFollowupAction.value = lead.followUpAction || '';
+        profileNotes.value = lead.notes || '';
+        profileNewLog.value = '';
+        renderActivityLog(lead);
+        profileDrawer.classList.remove('hidden');
+        profileDrawer.classList.add('flex');
+        refreshIcons();
+      }
+
+      function closeProfileDrawer() {
+        activeProfileId = null;
+        profileDrawer.classList.add('hidden');
+        profileDrawer.classList.remove('flex');
+      }
+
+      function saveActiveProfile() {
+        const lead = leads.find((l) => l.id === activeProfileId);
+        if (!lead) return;
+        lead.name = profileName.value.trim();
+        lead.status = profileStatus.value;
+        lead.followUpDate = profileFollowupDate.value;
+        lead.followUpAction = profileFollowupAction.value.trim();
+        lead.notes = profileNotes.value.trim();
+        lead.jobTracker = {
+          quotedDone: jtQuotedDone.checked, quotedDate: jtQuotedDate.value, quotedNote: jtQuotedNote.value.trim(),
+          acceptedDone: jtAcceptedDone.checked, acceptedDate: jtAcceptedDate.value, acceptedNote: jtAcceptedNote.value.trim(),
+          startedDone: jtStartedDone.checked, startedDate: jtStartedDate.value, startedNote: jtStartedNote.value.trim(),
+          estCompletionDate: jtEstCompletion.value, completedDone: jtCompletedDone.checked || Boolean(jtEndDate.value),
+          endDate: jtEndDate.value, completionNote: jtCompletionNote.value.trim()
+        };
+        saveLeads(leads);
+        renderDashboard();
+        closeProfileDrawer();
+        showToast('Client profile & job progress saved!', 'success');
       }
 
       function renderQrCode(urlText) {
         qrcodeContainer.innerHTML = '';
         if (window.QRCode) {
           new window.QRCode(qrcodeContainer, {
-            text: urlText || buildDefaultShareUrl(),
-            width: 168,
-            height: 168,
-            colorDark: '#263A29',
-            colorLight: '#FFFFFF',
+            text: urlText || 'https://kcgconsulting.com/inquiry',
+            width: 168, height: 168, colorDark: '#263A29', colorLight: '#FFFFFF',
             correctLevel: window.QRCode.CorrectLevel.M
           });
-        } else {
-          qrcodeContainer.innerHTML = '<p class="text-xs text-stone-500 p-4">QR generator unavailable offline.</p>';
         }
       }
 
-      function openShareModal() {
+      function exportCsv() {
+        if (leads.length === 0) { showToast('No profiles to export.', 'error'); return; }
+        const headers = ['Name', 'Email', 'Phone', 'Trade Work', 'Scale Tier', 'Status', 'Contact Attempts', 'Contact Made', 'Job Stage', 'Quoted Date', 'Accepted Date', 'Work Started Date', 'Est Completion Date', 'End Date', 'Follow-Up Date', 'Notes'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = [headers.join(',')].concat(leads.map((l) => {
+          const jt = l.jobTracker || defaultJobTracker();
+          return [esc(l.name), esc(l.email), esc(l.phone), esc(l.workType), esc(l.workScale), esc(l.status), esc(l.contactAttempts), esc(l.contactMade ? 'Yes' : 'No'), esc(getJobStageLabel(jt).label), esc(jt.quotedDate), esc(jt.acceptedDate), esc(jt.startedDate), esc(jt.estCompletionDate), esc(jt.endDate), esc(l.followUpDate), esc(l.notes)].join(',');
+        }));
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `kcg-owner-hub-profiles-${localDateStr(0)}.csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        showToast('Exported profiles to CSV.', 'success');
+      }
+
+      // Edit Layout Events
+      btnToggleEditLayout.addEventListener('click', () => { editMode = !editMode; applyLayout(); });
+      btnDoneEditLayout.addEventListener('click', () => { editMode = false; applyLayout(); });
+      btnResetLayout.addEventListener('click', () => {
+        layoutState.customTiles.forEach((t) => {
+          const el = document.querySelector(`[data-tile-id="${t.id}"]`);
+          if (el) el.remove();
+        });
+        layoutState = { kpiOrder: [...DEFAULT_KPI_ORDER], secOrder: [...DEFAULT_SEC_ORDER], hidden: [], customTiles: [] };
+        saveLayout();
+        applyLayout();
+        showToast('Layout reset to default.', 'success');
+      });
+
+      btnOpenAddTile.addEventListener('click', () => {
+        renderHiddenTilesList();
+        addTileModal.classList.remove('hidden');
+        addTileModal.classList.add('flex');
+      });
+      [addTileClose, addTileCancel].forEach((b) =>
+        b.addEventListener('click', () => {
+          addTileModal.classList.add('hidden');
+          addTileModal.classList.remove('flex');
+        })
+      );
+
+      customTileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = customTileType.value;
+        const title = customTileTitle.value.trim();
+        const value = customTileValue.value.trim();
+        if (!title) return;
+        const id = 'custom-' + Date.now();
+        const tile = { id, type, title, value };
+        layoutState.customTiles.push(tile);
+        if (type === 'note') layoutState.secOrder.push(id);
+        else layoutState.kpiOrder.push(id);
+        saveLayout();
+        applyLayout();
+        customTileForm.reset();
+        addTileModal.classList.add('hidden');
+        addTileModal.classList.remove('flex');
+        showToast(`Added "${title}" tile!`, 'success');
+      });
+
+      // Delegated Layout & Custom Tile Interactions
+      document.addEventListener('click', (e) => {
+        const moveBtn = e.target.closest('[data-move]');
+        if (moveBtn) {
+          e.stopPropagation();
+          moveTile(moveBtn.dataset.tileId, moveBtn.dataset.zone, moveBtn.dataset.move);
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-tile]');
+        if (remBtn) {
+          e.stopPropagation();
+          removeTile(remBtn.dataset.removeTile);
+          return;
+        }
+        const restoreBtn = e.target.closest('[data-restore-tile]');
+        if (restoreBtn) {
+          const tid = restoreBtn.dataset.restoreTile;
+          layoutState.hidden = layoutState.hidden.filter((x) => x !== tid);
+          saveLayout();
+          applyLayout();
+          renderHiddenTilesList();
+          return;
+        }
+        const stepBtn = e.target.closest('[data-counter-step]');
+        if (stepBtn) {
+          const tid = stepBtn.dataset.tileId;
+          const step = parseInt(stepBtn.dataset.counterStep, 10);
+          const tile = layoutState.customTiles.find((t) => t.id === tid);
+          if (tile) {
+            tile.value = String((parseInt(tile.value, 10) || 0) + step);
+            const valEl = document.querySelector(`[data-counter-val="${tid}"]`);
+            if (valEl) valEl.textContent = tile.value;
+            saveLayout();
+          }
+          return;
+        }
+        const openBtn = e.target.closest('[data-action="open-profile"]');
+        if (openBtn && !editMode) openProfileDrawer(openBtn.dataset.id);
+      });
+
+      document.addEventListener('input', (e) => {
+        const noteEl = e.target.closest('[data-custom-note]');
+        if (noteEl) {
+          const tid = noteEl.dataset.customNote;
+          const tile = layoutState.customTiles.find((t) => t.id === tid);
+          if (tile) {
+            tile.value = noteEl.value;
+            saveLayout();
+          }
+        }
+      });
+
+      // Drag & Drop Reordering in Edit Mode
+      document.addEventListener('dragstart', (e) => {
+        if (!editMode) return;
+        const tile = e.target.closest('.kpi-tile, .section-tile');
+        if (!tile) return;
+        draggedTileId = tile.dataset.tileId;
+        tile.classList.add('dragging');
+      });
+      document.addEventListener('dragend', (e) => {
+        const tile = e.target.closest('.kpi-tile, .section-tile');
+        if (tile) tile.classList.remove('dragging');
+        draggedTileId = null;
+      });
+      document.addEventListener('dragover', (e) => {
+        if (editMode && draggedTileId) e.preventDefault();
+      });
+      document.addEventListener('drop', (e) => {
+        if (!editMode || !draggedTileId) return;
+        const target = e.target.closest('.kpi-tile, .section-tile');
+        if (!target || target.dataset.tileId === draggedTileId) return;
+        const srcEl = document.querySelector(`[data-tile-id="${draggedTileId}"]`);
+        if (!srcEl || srcEl.dataset.tileZone !== target.dataset.tileZone) return;
+        e.preventDefault();
+        const arr = target.dataset.tileZone === 'kpi' ? layoutState.kpiOrder : layoutState.secOrder;
+        const fromIdx = arr.indexOf(draggedTileId);
+        const toIdx = arr.indexOf(target.dataset.tileId);
+        if (fromIdx === -1 || toIdx === -1) return;
+        arr.splice(fromIdx, 1);
+        arr.splice(toIdx, 0, draggedTileId);
+        saveLayout();
+        applyLayout();
+      });
+
+      // Interactive KPI Card Toggles (disabled during editMode)
+      kpiCardTotal.addEventListener('click', () => {
+        if (editMode) return;
+        const willOpen = contactsPanel.classList.contains('hidden');
+        contactsPanel.classList.toggle('hidden', !willOpen);
+        kpiCardTotal.classList.toggle('ring-2', willOpen);
+        kpiCardTotal.classList.toggle('ring-[#2D4531]', willOpen);
+        renderContactsPanel();
+        refreshIcons();
+      });
+      btnCloseContacts.addEventListener('click', () => {
+        contactsPanel.classList.add('hidden');
+        kpiCardTotal.classList.remove('ring-2', 'ring-[#2D4531]');
+      });
+      contactsFilterMode.addEventListener('change', renderContactsPanel);
+
+      function toggleOutreachPanel() {
+        if (editMode) return;
+        outreachPanel.classList.toggle('hidden');
+        renderOutreachBreakdown();
+        refreshIcons();
+      }
+      kpiCardContactMade.addEventListener('click', toggleOutreachPanel);
+      kpiCardAttempts.addEventListener('click', toggleOutreachPanel);
+      btnCloseOutreach.addEventListener('click', () => outreachPanel.classList.add('hidden'));
+      outreachDatePreset.addEventListener('change', () => {
+        const isCustom = outreachDatePreset.value === 'custom';
+        outreachCustomDates.classList.toggle('hidden', !isCustom);
+        outreachCustomDates.classList.toggle('flex', isCustom);
+        renderOutreachBreakdown();
+      });
+      outreachStartDate.addEventListener('change', renderOutreachBreakdown);
+      outreachEndDate.addEventListener('change', renderOutreachBreakdown);
+
+      function toggleFollowupsPanel() {
+        if (editMode) return;
+        onlyFollowUps = !onlyFollowUps;
+        followupsPanel.classList.toggle('hidden', !onlyFollowUps);
+        btnFilterFollowups.textContent = onlyFollowUps ? 'Showing Follow-Ups Only (Click to Reset)' : 'Show Only Leads With Follow-Ups';
+        renderDashboard();
+      }
+      kpiCardFollowups.addEventListener('click', toggleFollowupsPanel);
+      btnFilterFollowups.addEventListener('click', toggleFollowupsPanel);
+      btnCloseFollowups.addEventListener('click', () => {
+        onlyFollowUps = false;
+        followupsPanel.classList.add('hidden');
+        btnFilterFollowups.textContent = 'Show Only Leads With Follow-Ups';
+        renderDashboard();
+      });
+      followupsDatePreset.addEventListener('change', () => {
+        const isCustom = followupsDatePreset.value === 'custom';
+        followupsCustomDates.classList.toggle('hidden', !isCustom);
+        followupsCustomDates.classList.toggle('flex', isCustom);
+        renderDashboard();
+      });
+      followupsStartDate.addEventListener('change', renderDashboard);
+      followupsEndDate.addEventListener('change', renderDashboard);
+
+      document.querySelectorAll('[data-tier-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (editMode) return;
+          const t = btn.dataset.tierToggle;
+          filterScale.value = filterScale.value === t ? 'all' : t;
+          renderDashboard();
+        });
+      });
+
+      [jtQuotedDone, jtAcceptedDone, jtStartedDone, jtCompletedDone, jtEndDate].forEach((el) =>
+        el.addEventListener('change', updateDrawerProgressUI)
+      );
+      drawerClose.addEventListener('click', closeProfileDrawer);
+      profileDrawer.addEventListener('click', (e) => { if (e.target === profileDrawer) closeProfileDrawer(); });
+      btnDrawerSave.addEventListener('click', saveActiveProfile);
+
+      btnToggleContactMade.addEventListener('click', () => {
+        const lead = leads.find((l) => l.id === activeProfileId);
+        if (!lead) return;
+        lead.contactMade = !lead.contactMade;
+        if (lead.contactMade && lead.status === 'New') { lead.status = 'Contacted'; profileStatus.value = 'Contacted'; }
+        lead.activityLog.unshift({ text: lead.contactMade ? 'Marked: Contact Made' : 'Marked: Contact Pending', at: new Date().toISOString() });
+        saveLeads(leads);
+        renderContactMadeButton(lead.contactMade);
+        renderActivityLog(lead);
+        renderDashboard();
+      });
+
+      document.querySelectorAll('.btn-log-attempt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lead = leads.find((l) => l.id === activeProfileId);
+          if (!lead) return;
+          const channel = btn.dataset.attemptType;
+          lead.contactAttempts = (lead.contactAttempts || 0) + 1;
+          lead.activityLog.unshift({ channel, text: `${channel} (Attempt #${lead.contactAttempts})`, at: new Date().toISOString() });
+          saveLeads(leads);
+          profileAttemptsCount.textContent = String(lead.contactAttempts);
+          renderActivityLog(lead);
+          renderDashboard();
+          showToast(`Logged ${channel.toLowerCase()} attempt.`, 'success');
+        });
+      });
+
+      btnAddLogNote.addEventListener('click', () => {
+        const lead = leads.find((l) => l.id === activeProfileId);
+        const text = profileNewLog.value.trim();
+        if (!lead || !text) return;
+        lead.activityLog.unshift({ text, at: new Date().toISOString() });
+        profileNewLog.value = '';
+        saveLeads(leads);
+        renderActivityLog(lead);
+      });
+
+      btnDrawerDelete.addEventListener('click', () => {
+        const lead = leads.find((l) => l.id === activeProfileId);
+        if (!lead) return;
+        modalTitle.textContent = 'Delete Client Profile';
+        modalBody.textContent = `Remove ${lead.name || lead.email} permanently?`;
+        pendingConfirm = () => {
+          leads = leads.filter((l) => l.id !== lead.id);
+          saveLeads(leads);
+          closeProfileDrawer();
+          renderDashboard();
+          showToast('Profile deleted.', 'success');
+        };
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      searchLeads.addEventListener('input', renderDashboard);
+      filterScale.addEventListener('change', renderDashboard);
+      filterContact.addEventListener('change', renderDashboard);
+
+      btnAddLead.addEventListener('click', () => { addLeadModal.classList.remove('hidden'); addLeadModal.classList.add('flex'); });
+      [addModalClose, addModalCancel].forEach((b) => b.addEventListener('click', () => { addLeadModal.classList.add('hidden'); addLeadModal.classList.remove('flex'); }));
+      manualLeadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newLead = normalizeLead({
+          id: 'lead-' + Date.now(),
+          name: document.getElementById('manual-name').value.trim(),
+          email: document.getElementById('manual-email').value.trim(),
+          phone: document.getElementById('manual-phone').value.trim(),
+          workType: document.getElementById('manual-work').value,
+          workScale: document.getElementById('manual-tier').value,
+          notes: document.getElementById('manual-notes').value.trim(),
+          status: 'New',
+          createdAt: new Date().toISOString()
+        });
+        leads.unshift(newLead);
+        saveLeads(leads);
+        manualLeadForm.reset();
+        addLeadModal.classList.add('hidden');
+        addLeadModal.classList.remove('flex');
+        renderDashboard();
+        showToast('Client profile created!', 'success');
+      });
+
+      btnOpenShare.addEventListener('click', () => {
         if (!shareUrlInput.value) {
-          shareUrlInput.value = buildDefaultShareUrl();
+          const href = window.location.href;
+          shareUrlInput.value = href.startsWith('http') ? href.replace(/[^/]*$/, 'kcg-inquiry-form.html') : 'https://kcgconsulting.com/inquiry';
         }
         renderQrCode(shareUrlInput.value.trim());
         shareModal.classList.remove('hidden');
         shareModal.classList.add('flex');
-        refreshIcons();
-      }
-
-      function closeShareModal() {
-        shareModal.classList.add('hidden');
-        shareModal.classList.remove('flex');
-      }
-
-      function copyShareLink() {
-        const val = shareUrlInput.value.trim();
-        if (!val) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(val).then(
-            () => showToast('Client inquiry link copied!', 'success'),
-            () => fallbackCopy(val)
-          );
-        } else {
-          fallbackCopy(val);
-        }
-      }
-
-      function fallbackCopy(text) {
-        shareUrlInput.select();
-        try {
-          document.execCommand('copy');
-          showToast('Client inquiry link copied!', 'success');
-        } catch (e) {
-          showToast('Select the link and copy manually.', 'error');
-        }
-      }
-
-      function downloadQrPng() {
+      });
+      shareModalClose.addEventListener('click', () => { shareModal.classList.add('hidden'); shareModal.classList.remove('flex'); });
+      shareUrlInput.addEventListener('input', () => renderQrCode(shareUrlInput.value.trim()));
+      btnCopyLink.addEventListener('click', () => {
+        const v = shareUrlInput.value.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => showToast('Link copied!', 'success'));
+        else { shareUrlInput.select(); document.execCommand('copy'); showToast('Link copied!', 'success'); }
+      });
+      btnDownloadQr.addEventListener('click', () => {
         const canvas = qrcodeContainer.querySelector('canvas');
         const img = qrcodeContainer.querySelector('img');
-        let dataUrl = '';
-        if (canvas) {
-          dataUrl = canvas.toDataURL('image/png');
-        } else if (img && img.src) {
-          dataUrl = img.src;
-        }
-        if (!dataUrl) {
-          showToast('QR image not ready yet.', 'error');
-          return;
-        }
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : img ? img.src : '';
+        if (!dataUrl) return;
         const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = 'kcg-consulting-inquiry-qr.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        a.href = dataUrl; a.download = 'kcg-inquiry-qr.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         showToast('QR code downloaded!', 'success');
-      }
+      });
 
-      function enterPreviewClientMode() {
-        closeShareModal();
-        switchTab('inquiry');
-        ownerNav.classList.add('hidden');
-        previewExitBar.classList.remove('hidden');
-      }
-
-      function exitPreviewClientMode() {
-        ownerNav.classList.remove('hidden');
-        previewExitBar.classList.add('hidden');
-      }
-
-      function openConfirmModal(title, message, confirmLabel, onConfirm) {
-        modalTitle.textContent = title;
-        modalBody.textContent = message;
-        modalConfirm.textContent = confirmLabel;
-        pendingConfirmAction = onConfirm;
+      btnExportCsv.addEventListener('click', exportCsv);
+      btnClearAll.addEventListener('click', () => {
+        modalTitle.textContent = 'Clear All Profiles';
+        modalBody.textContent = `Delete all ${leads.length} stored client profiles? This cannot be undone.`;
+        pendingConfirm = () => { leads = []; saveLeads(leads); renderDashboard(); showToast('All profiles cleared.', 'success'); };
         confirmModal.classList.remove('hidden');
         confirmModal.classList.add('flex');
-      }
+      });
+      modalCancel.addEventListener('click', () => { confirmModal.classList.add('hidden'); confirmModal.classList.remove('flex'); });
+      modalConfirm.addEventListener('click', () => { if (typeof pendingConfirm === 'function') pendingConfirm(); confirmModal.classList.add('hidden'); confirmModal.classList.remove('flex'); });
 
-      function closeConfirmModal() {
-        pendingConfirmAction = null;
-        confirmModal.classList.add('hidden');
-        confirmModal.classList.remove('flex');
-      }
-
-      function exportCsv() {
-        if (leads.length === 0) {
-          showToast('No leads available to export.', 'error');
-          return;
-        }
-        const headers = ['Email', 'Phone Number', 'Type of Work', 'Scale Tier', 'Status', 'Project Details', 'Logged At'];
-        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const lines = [headers.join(',')].concat(
-          leads.map((l) =>
-            [
-              csvEscape(l.email),
-              csvEscape(l.phone),
-              csvEscape(l.workType),
-              csvEscape(l.workScale),
-              csvEscape(l.status),
-              csvEscape(l.notes || ''),
-              csvEscape(l.createdAt)
-            ].join(',')
-          )
-        );
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `kcg-consulting-leads-${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast(`Exported ${leads.length} lead${leads.length === 1 ? '' : 's'} to CSV.`, 'success');
-      }
-
-      // Apply strict client-only mode when opened via #/inquiry
-      if (strictClientMode) {
-        ownerNav.remove();
-        viewStorage.remove();
-      }
-
-      // Event Listeners
-      if (!strictClientMode) {
-        tabInquiry.addEventListener('click', () => switchTab('inquiry'));
-        tabStorage.addEventListener('click', () => switchTab('storage'));
-        btnAddFromStorage.addEventListener('click', () => switchTab('inquiry'));
-        btnOpenShare.addEventListener('click', openShareModal);
-        shareModalClose.addEventListener('click', closeShareModal);
-        shareModal.addEventListener('click', (e) => {
-          if (e.target === shareModal) closeShareModal();
-        });
-        shareUrlInput.addEventListener('input', () => renderQrCode(shareUrlInput.value.trim()));
-        btnCopyLink.addEventListener('click', copyShareLink);
-        btnDownloadQr.addEventListener('click', downloadQrPng);
-        btnPreviewClientMode.addEventListener('click', enterPreviewClientMode);
-        btnExitPreview.addEventListener('click', exitPreviewClientMode);
-
-        searchLeads.addEventListener('input', renderStorage);
-        filterScale.addEventListener('change', renderStorage);
-        filterStatus.addEventListener('change', renderStorage);
-
-        leadsTbody.addEventListener('change', (e) => {
-          const target = e.target;
-          if (target && target.dataset.action === 'status') {
-            const leadId = target.dataset.id;
-            const idx = leads.findIndex((l) => l.id === leadId);
-            if (idx !== -1) {
-              leads[idx].status = target.value;
-              saveLeads(leads);
-              showToast(`Updated status to ${target.value}.`, 'success');
-            }
-          }
-        });
-
-        leadsTbody.addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-action="delete"]');
-          if (!btn) return;
-          const leadId = btn.dataset.id;
-          const lead = leads.find((l) => l.id === leadId);
-          if (!lead) return;
-
-          openConfirmModal(
-            'Delete Lead',
-            `Remove the inquiry from ${lead.email}? This cannot be undone.`,
-            'Delete Lead',
-            () => {
-              leads = leads.filter((l) => l.id !== leadId);
-              saveLeads(leads);
-              renderStorage();
-              showToast('Lead removed from storage.', 'success');
-            }
-          );
-        });
-
-        btnClearAll.addEventListener('click', () => {
-          if (leads.length === 0) return;
-          openConfirmModal(
-            'Clear All Leads',
-            `Delete all ${leads.length} stored lead inquiries? This cannot be undone.`,
-            'Clear All',
-            () => {
-              leads = [];
-              saveLeads(leads);
-              renderStorage();
-              showToast('All stored leads cleared.', 'success');
-            }
-          );
-        });
-
-        btnExportCsv.addEventListener('click', exportCsv);
-
-        modalCancel.addEventListener('click', closeConfirmModal);
-        confirmModal.addEventListener('click', (e) => {
-          if (e.target === confirmModal) closeConfirmModal();
-        });
-        modalConfirm.addEventListener('click', () => {
-          if (typeof pendingConfirmAction === 'function') {
-            pendingConfirmAction();
-          }
-          closeConfirmModal();
-        });
-      }
-
-      inputWorkType.addEventListener('change', () => {
-        if (inputWorkType.value === 'Other') {
-          customWorkWrapper.classList.remove('hidden');
-          inputCustomWork.focus();
-        } else {
-          customWorkWrapper.classList.add('hidden');
-          errorCustomWork.classList.add('hidden');
-        }
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) { leads = loadLeads(); renderDashboard(); }
       });
 
-      btnResetForm.addEventListener('click', resetForm);
-
-      leadForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const data = validateForm();
-        if (!data) {
-          showToast('Please fix the highlighted fields.', 'error');
-          return;
-        }
-
-        const newLead = {
-          id: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          email: data.email,
-          phone: data.phone,
-          workType: data.workType,
-          workScale: data.workScale,
-          notes: data.notes,
-          status: 'New',
-          createdAt: new Date().toISOString()
-        };
-
-        if (strictClientMode) {
-          appendLeadInClientMode(newLead);
-          clientSubmittedBanner.classList.remove('hidden');
-        } else {
-          leads.unshift(newLead);
-          saveLeads(leads);
-          updateCounters();
-        }
-
-        resetForm();
-        showToast('Inquiry submitted to KCG Consulting!', 'success');
-      });
-
-      // Initialize
-      updateCounters();
-      refreshIcons();
+      applyLayout();
+      renderDashboard();
     })();
-  </script>
-<script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>

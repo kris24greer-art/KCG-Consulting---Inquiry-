@@ -1,17 +1,9 @@
 {
-  "name": "KCG Consulting — Inquiry Form",
-  "short_name": "KCG Consulting",
-  "description": "Southern Oregon trade work lead inquiry and owner storage app.",
+  "name": "KCG Owner Hub — KCG Consulting",
+  "short_name": "KCG Owner Hub",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F5F4EF",
   "theme_color": "#263A29",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
