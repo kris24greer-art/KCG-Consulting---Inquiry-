@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KCG Consulting — Inquiry Form</title>
+  <meta name="theme-color" content="#263A29" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KCG Consulting" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23263A29'/%3E%3Cpath d='M12 48h40M16 48l12-22 7 12 7-14 10 24' fill='none' stroke='%23D95D24' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pnw-forest: #263A29;
+      --pnw-olive: #3B523E;
+      --pnw-orange: #D95D24;
+      --pnw-orange-hover: #BF4D19;
+      --pnw-stone: #F5F4EF;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--pnw-stone);
+    }
+    .tier-radio:checked + label {
+      border-color: #D95D24;
+      background-color: #FFF7F2;
+      box-shadow: 0 0 0 1px #D95D24;
+    }
+    .tier-radio:checked + label .tier-title {
+      color: #9A3412;
+    }
+    .tier-radio:checked + label .tier-badge {
+      background-color: #D95D24;
+      color: #FFFFFF;
+    }
+    .tier-radio:focus-visible + label {
+      outline: 2px solid #D95D24;
+      outline-offset: 2px;
+    }
+    .pnw-header-bg {
+      background: linear-gradient(135deg, #1E2E21 0%, #2D4531 65%, #3A543E 100%);
+    }
+  </style>
+<link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+</head>
+<body class="text-stone-900 min-h-screen antialiased flex flex-col">
+  <!-- Top Navigation -->
+  <header class="pnw-header-bg text-white border-b border-[#1A281C] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- PNW Pine & Mountain Mark -->
+        <div class="w-10 h-10 rounded-xl bg-[#D95D24] text-white flex items-center justify-center shrink-0 shadow-sm border border-white/15">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19h18" />
+            <path d="M5 19l5-9 3 5 3-6 5 10" />
+            <path d="M12 4v2" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="brand-title" class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
+            KCG Consulting — Inquiry Form
+          </h1>
+          <p class="text-xs text-stone-300 hidden sm:block">Southern Oregon Trade Work &amp; Project Intake</p>
+        </div>
+      </div>
+
+      <!-- Owner-only Navigation (completely hidden in client share mode) -->
+      <nav id="owner-nav" class="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="Owner Navigation">
+        <div class="flex items-center bg-black/25 p-1 rounded-lg border border-white/10">
+          <button
+            id="tab-inquiry"
+            type="button"
+            class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 bg-[#D95D24] text-white shadow-sm"
+          >
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+            <span>Inquiry Form</span>
+          </button>
+          <button
+            id="tab-storage"
+            type="button"
+            class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 text-stone-200 hover:text-white"
+          >
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>Owner Dashboard</span>
+            <span
+              id="lead-count-badge"
+              class="ml-0.5 px-1.5 py-0.5 text-xs font-semibold rounded-full bg-white/20 text-white"
+            >0</span>
+          </button>
+        </div>
+
+        <button
+          id="btn-open-share"
+          type="button"
+          class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5"
+          title="Share client-only inquiry form"
+        >
+          <i data-lucide="qr-code" class="w-4 h-4 text-[#FDBA74]"></i>
+          <span class="hidden md:inline">Share Form</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all"
+    >
+      <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+      <span id="toast-message"></span>
+    </div>
+
+    <!-- VIEW 1: CLIENT-SAFE INQUIRY FORM -->
+    <section id="view-inquiry" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-stone-200 bg-[#F9F8F4]">
+          <h2 class="text-xl font-semibold text-stone-900">KCG Consulting — Inquiry Form</h2>
+          <p class="text-sm text-stone-600 mt-1">
+            Tell us how to reach you, the trade work you need completed, and the rough scope of the job.
+          </p>
+        </div>
+
+        <form id="lead-form" novalidate class="p-6 space-y-5">
+          <!-- Contact Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-email" class="block text-sm font-medium text-stone-700 mb-1.5">
+                Email Address <span class="text-[#D95D24]">*</span>
+              </label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="input-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition"
+                />
+              </div>
+              <p id="error-email" class="mt-1 text-xs text-rose-600 hidden">Please enter a valid email address.</p>
+            </div>
+
+            <div>
+              <label for="input-phone" class="block text-sm font-medium text-stone-700 mb-1.5">
+                Phone Number <span class="text-[#D95D24]">*</span>
+              </label>
+              <div class="relative">
+                <i data-lucide="phone" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="input-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  autocomplete="tel"
+                  placeholder="(541) 555-0123"
+                  class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition"
+                />
+              </div>
+              <p id="error-phone" class="mt-1 text-xs text-rose-600 hidden">Please enter a valid phone number (at least 7 digits).</p>
+            </div>
+          </div>
+
+          <!-- Type of Trade Work -->
+          <div>
+            <label for="input-work-type" class="block text-sm font-medium text-stone-700 mb-1.5">
+              Type of Work Requesting <span class="text-[#D95D24]">*</span>
+            </label>
+            <div class="relative">
+              <i data-lucide="wrench" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select
+                id="input-work-type"
+                name="workType"
+                required
+                class="w-full pl-9 pr-8 py-2.5 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition appearance-none"
+              >
+                <option value="" disabled selected>Select trade category...</option>
+                <option value="Electrical Work">Electrical Work</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="HVAC">HVAC</option>
+                <option value="Bathroom / Kitchen Remodel">Bathroom / Kitchen Remodel</option>
+                <option value="Other">Other (describe below)</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+            <p id="error-work-type" class="mt-1 text-xs text-rose-600 hidden">Please select the type of work requested.</p>
+
+            <div id="custom-work-wrapper" class="mt-3 hidden">
+              <label for="input-custom-work" class="block text-xs font-medium text-stone-700 mb-1">
+                Describe the Trade Work Needed <span class="text-[#D95D24]">*</span>
+              </label>
+              <input
+                id="input-custom-work"
+                type="text"
+                placeholder="e.g., Framing, deck repair, concrete slab, drywall..."
+                class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition"
+              />
+              <p id="error-custom-work" class="mt-1 text-xs text-rose-600 hidden">Please describe the trade work needed.</p>
+            </div>
+          </div>
+
+          <!-- Scale of Work: Tier 1 - 3 System (Scope & Complexity Metrics) -->
+          <div>
+            <div class="flex items-baseline justify-between gap-2 mb-2">
+              <span class="block text-sm font-medium text-stone-700">
+                Scale of Work (Tier System) <span class="text-[#D95D24]">*</span>
+              </span>
+              <span class="text-xs text-stone-500">Select by job size &amp; duration</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <input
+                  id="scale-tier-1"
+                  class="sr-only tier-radio"
+                  type="radio"
+                  name="workScale"
+                  value="Tier 1"
+                />
+                <label
+                  for="scale-tier-1"
+                  class="h-full flex flex-col justify-between p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#3B523E] cursor-pointer transition text-left"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="tier-title text-sm font-semibold text-stone-900">Tier 1</span>
+                      <span class="tier-badge px-2 py-0.5 text-[11px] font-semibold rounded-full bg-stone-100 text-stone-700">Small</span>
+                    </div>
+                    <p class="text-xs font-medium text-stone-700 mt-1.5">Single Task / Quick Fix</p>
+                    <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">1 room or fixture, diagnostic, or minor repair (up to 1 day).</p>
+                  </div>
+                </label>
+              </div>
+
+              <div>
+                <input
+                  id="scale-tier-2"
+                  class="sr-only tier-radio"
+                  type="radio"
+                  name="workScale"
+                  value="Tier 2"
+                />
+                <label
+                  for="scale-tier-2"
+                  class="h-full flex flex-col justify-between p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#3B523E] cursor-pointer transition text-left"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="tier-title text-sm font-semibold text-stone-900">Tier 2</span>
+                      <span class="tier-badge px-2 py-0.5 text-[11px] font-semibold rounded-full bg-stone-100 text-stone-700">Medium</span>
+                    </div>
+                    <p class="text-xs font-medium text-stone-700 mt-1.5">System Upgrade / Multi-Day</p>
+                    <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Equipment swap, multi-fixture work, or single-zone job (2–5 days).</p>
+                  </div>
+                </label>
+              </div>
+
+              <div>
+                <input
+                  id="scale-tier-3"
+                  class="sr-only tier-radio"
+                  type="radio"
+                  name="workScale"
+                  value="Tier 3"
+                />
+                <label
+                  for="scale-tier-3"
+                  class="h-full flex flex-col justify-between p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#3B523E] cursor-pointer transition text-left"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="tier-title text-sm font-semibold text-stone-900">Tier 3</span>
+                      <span class="tier-badge px-2 py-0.5 text-[11px] font-semibold rounded-full bg-stone-100 text-stone-700">Large</span>
+                    </div>
+                    <p class="text-xs font-medium text-stone-700 mt-1.5">Full Remodel / Major Build</p>
+                    <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Multi-trade coordination, full room remodel, or major overhaul (1+ wk).</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <p id="error-work-scale" class="mt-1.5 text-xs text-rose-600 hidden">Please choose a project tier.</p>
+          </div>
+
+          <!-- Project Details -->
+          <div>
+            <label for="input-notes" class="block text-sm font-medium text-stone-700 mb-1.5">
+              Project Details <span class="text-xs font-normal text-stone-400">(Location, timeline &amp; scope)</span>
+            </label>
+            <textarea
+              id="input-notes"
+              name="notes"
+              rows="3"
+              placeholder="City/area in Southern Oregon, target timeline, and any helpful details about the job..."
+              class="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24] transition resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <button
+              id="btn-reset-form"
+              type="button"
+              class="px-4 py-2.5 text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg transition"
+            >
+              Clear Form
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-2.5 text-sm font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] active:bg-[#9A3412] rounded-lg shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Submit Inquiry</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Client Confirmation Banner (shown after submitting in client share mode) -->
+      <div id="client-submitted-banner" class="hidden mt-4 p-4 rounded-xl bg-[#263A29] text-white flex items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-[#FDBA74] shrink-0"></i>
+          <div>
+            <p class="text-sm font-semibold">Inquiry received by KCG Consulting</p>
+            <p class="text-xs text-stone-300">We've logged your trade work request and will follow up shortly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: OWNER DASHBOARD (STORED LEADS & KPIs — NEVER SHOWN IN SHARE MODE) -->
+    <section id="view-storage" class="hidden space-y-5">
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Total Leads</span>
+            <i data-lucide="users" class="w-4 h-4 text-[#2D4531]"></i>
+          </div>
+          <p id="kpi-total" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Tier 1 (Small)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#4D7C55]"></span>
+          </div>
+          <p id="kpi-tier-1" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Tier 2 (Medium)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          </div>
+          <p id="kpi-tier-2" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>Tier 3 (Large)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D95D24]"></span>
+          </div>
+          <p id="kpi-tier-3" class="text-2xl font-bold text-stone-900 mt-1.5">0</p>
+        </div>
+      </div>
+
+      <!-- Toolbar: Search, Filters & Actions -->
+      <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          <div class="relative flex-1 min-w-0">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="search-leads"
+              type="text"
+              placeholder="Search email, phone, or trade work..."
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D95D24] focus:border-[#D95D24]"
+            />
+          </div>
+
+          <select
+            id="filter-scale"
+            aria-label="Filter by project tier"
+            class="px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          >
+            <option value="all">All Tiers</option>
+            <option value="Tier 1">Tier 1 — Small</option>
+            <option value="Tier 2">Tier 2 — Medium</option>
+            <option value="Tier 3">Tier 3 — Large</option>
+          </select>
+
+          <select
+            id="filter-status"
+            aria-label="Filter by lead status"
+            class="px-3 py-2 text-sm rounded-lg border border-stone-300 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          >
+            <option value="all">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Qualified">Qualified</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-export-csv"
+            type="button"
+            class="px-3.5 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-300 hover:bg-stone-50 rounded-lg transition flex items-center gap-1.5"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+          <button
+            id="btn-add-from-storage"
+            type="button"
+            class="px-3.5 py-2 text-sm font-medium text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition flex items-center gap-1.5"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>New Inquiry</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Leads Table -->
+      <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-stone-200 bg-[#F9F8F4] text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <th class="py-3 px-4">Contact</th>
+                <th class="py-3 px-4">Trade Work</th>
+                <th class="py-3 px-4">Scale</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Logged</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody" class="divide-y divide-stone-100 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="folder-open" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-semibold text-stone-900">No matching leads found</h3>
+          <p class="text-xs text-stone-500 mt-1">Adjust your search/filters or log a new inquiry.</p>
+        </div>
+
+        <!-- Footer Bar -->
+        <div class="px-4 py-3 bg-[#F9F8F4] border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+          <span id="showing-count">Showing 0 leads</span>
+          <button
+            id="btn-clear-all"
+            type="button"
+            class="text-rose-600 hover:text-rose-700 font-medium transition"
+          >
+            Clear All Stored Leads
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Share Client-Only Inquiry Form Modal (Owner Only) -->
+  <div
+    id="share-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="share-modal-title"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="share-modal-title" class="text-base font-semibold text-stone-900">Share Client Inquiry Form</h3>
+          <p class="text-xs text-stone-500 mt-0.5">
+            This link opens only the single-page inquiry form — stored leads and owner KPIs stay hidden.
+          </p>
+        </div>
+        <button
+          id="share-modal-close"
+          type="button"
+          class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition"
+          aria-label="Close share dialog"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Hosted Base URL Editor (helpful if previewed locally or hosted on custom domain) -->
+      <div>
+        <label for="share-url-input" class="block text-xs font-medium text-stone-700 mb-1">
+          Shareable Client Link (<code class="text-[#D95D24]">#/inquiry</code>)
+        </label>
+        <div class="flex items-center gap-2">
+          <input
+            id="share-url-input"
+            type="url"
+            class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-stone-300 bg-stone-50 text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+          />
+          <button
+            id="btn-copy-link"
+            type="button"
+            class="px-3 py-2 text-xs font-semibold text-white bg-[#2D4531] hover:bg-[#223526] rounded-lg transition shrink-0 flex items-center gap-1.5"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- QR Code Display -->
+      <div class="flex flex-col items-center justify-center p-4 rounded-xl bg-[#F9F8F4] border border-stone-200">
+        <div id="qrcode-container" class="bg-white p-3 rounded-xl border border-stone-200 shadow-xs"></div>
+        <p class="text-xs text-stone-500 mt-2.5 text-center">
+          Scan to open the KCG Consulting Inquiry Form
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button
+          id="btn-preview-client-mode"
+          type="button"
+          class="px-3.5 py-2 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition flex items-center gap-1.5"
+        >
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Preview Client View</span>
+        </button>
+        <button
+          id="btn-download-qr"
+          type="button"
+          class="px-4 py-2 text-xs font-semibold text-white bg-[#D95D24] hover:bg-[#BF4D19] rounded-lg transition flex items-center gap-1.5"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download QR PNG</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Exit Banner (shown only when owner clicks Preview Client View) -->
+  <div id="preview-exit-bar" class="hidden fixed bottom-4 left-4 z-40">
+    <button
+      id="btn-exit-preview"
+      type="button"
+      class="px-3.5 py-2 text-xs font-semibold bg-[#263A29] text-white rounded-full shadow-lg border border-white/20 hover:bg-[#1E2E21] transition flex items-center gap-1.5"
+    >
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-[#FDBA74]"></i>
+      <span>Back to Owner View</span>
+    </button>
+  </div>
+
+  <!-- In-page Confirmation Modal -->
+  <div
+    id="confirm-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-stone-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="modal-title" class="text-base font-semibold text-stone-900">Confirm Action</h3>
+          <p id="modal-body" class="text-sm text-stone-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button
+          id="modal-cancel"
+          type="button"
+          class="px-4 py-2 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition"
+        >
+          Cancel
+        </button>
+        <button
+          id="modal-confirm"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kcg_consulting_trade_leads_v2';
+
+      const SAMPLE_LEADS = [
+        {
+          id: 'lead-sample-1',
+          email: 'm.henderson@valleybuilders.com',
+          phone: '(541) 555-0148',
+          workType: 'Electrical Work',
+          workScale: 'Tier 2',
+          notes: 'Medford — 200A panel upgrade and shop subpanel wiring.',
+          status: 'New',
+          createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
+        },
+        {
+          id: 'lead-sample-2',
+          email: 's.ramirez@cascadeproperties.com',
+          phone: '(541) 555-0192',
+          workType: 'Bathroom / Kitchen Remodel',
+          workScale: 'Tier 3',
+          notes: 'Ashland — Full kitchen remodel with plumbing & electrical rough-in.',
+          status: 'Qualified',
+          createdAt: new Date(Date.now() - 86400000).toISOString()
+        },
+        {
+          id: 'lead-sample-3',
+          email: 'j.miller@roguehome.org',
+          phone: '(541) 555-0173',
+          workType: 'HVAC',
+          workScale: 'Tier 1',
+          notes: 'Central Point — Heat pump diagnostic & thermostat replacement.',
+          status: 'Contacted',
+          createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
+        }
+      ];
+
+      // Determine if opened in strict client-only share mode (#/inquiry or ?mode=inquiry)
+      function isClientOnlyRoute() {
+        const hash = window.location.hash.toLowerCase();
+        const params = new URLSearchParams(window.location.search);
+        return hash === '#/inquiry' || hash === '#inquiry' || params.get('mode') === 'inquiry';
+      }
+
+      const strictClientMode = isClientOnlyRoute();
+      let leads = strictClientMode ? [] : loadLeads();
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      // DOM References
+      const ownerNav = document.getElementById('owner-nav');
+      const tabInquiry = document.getElementById('tab-inquiry');
+      const tabStorage = document.getElementById('tab-storage');
+      const viewInquiry = document.getElementById('view-inquiry');
+      const viewStorage = document.getElementById('view-storage');
+      const leadCountBadge = document.getElementById('lead-count-badge');
+      const clientSubmittedBanner = document.getElementById('client-submitted-banner');
+
+      const leadForm = document.getElementById('lead-form');
+      const inputEmail = document.getElementById('input-email');
+      const inputPhone = document.getElementById('input-phone');
+      const inputWorkType = document.getElementById('input-work-type');
+      const customWorkWrapper = document.getElementById('custom-work-wrapper');
+      const inputCustomWork = document.getElementById('input-custom-work');
+      const inputNotes = document.getElementById('input-notes');
+      const btnResetForm = document.getElementById('btn-reset-form');
+
+      const errorEmail = document.getElementById('error-email');
+      const errorPhone = document.getElementById('error-phone');
+      const errorWorkType = document.getElementById('error-work-type');
+      const errorCustomWork = document.getElementById('error-custom-work');
+      const errorWorkScale = document.getElementById('error-work-scale');
+
+      const kpiTotal = document.getElementById('kpi-total');
+      const kpiTier1 = document.getElementById('kpi-tier-1');
+      const kpiTier2 = document.getElementById('kpi-tier-2');
+      const kpiTier3 = document.getElementById('kpi-tier-3');
+
+      const searchLeads = document.getElementById('search-leads');
+      const filterScale = document.getElementById('filter-scale');
+      const filterStatus = document.getElementById('filter-status');
+      const leadsTbody = document.getElementById('leads-tbody');
+      const emptyState = document.getElementById('empty-state');
+      const showingCount = document.getElementById('showing-count');
+
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnAddFromStorage = document.getElementById('btn-add-from-storage');
+      const btnClearAll = document.getElementById('btn-clear-all');
+
+      const btnOpenShare = document.getElementById('btn-open-share');
+      const shareModal = document.getElementById('share-modal');
+      const shareModalClose = document.getElementById('share-modal-close');
+      const shareUrlInput = document.getElementById('share-url-input');
+      const btnCopyLink = document.getElementById('btn-copy-link');
+      const btnDownloadQr = document.getElementById('btn-download-qr');
+      const btnPreviewClientMode = document.getElementById('btn-preview-client-mode');
+      const qrcodeContainer = document.getElementById('qrcode-container');
+      const previewExitBar = document.getElementById('preview-exit-bar');
+      const btnExitPreview = document.getElementById('btn-exit-preview');
+
+      const confirmModal = document.getElementById('confirm-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const modalCancel = document.getElementById('modal-cancel');
+      const modalConfirm = document.getElementById('modal-confirm');
+
+      const toastEl = document.getElementById('toast');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastMessage = document.getElementById('toast-message');
+
+      function loadLeads() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+        saveLeads(SAMPLE_LEADS);
+        return [...SAMPLE_LEADS];
+      }
+
+      function saveLeads(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          // Fallback to in-memory only
+        }
+      }
+
+      function appendLeadInClientMode(newLead) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const existing = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(existing) ? existing : [];
+          list.unshift(newLead);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastMessage.textContent = message;
+        toastEl.className =
+          'fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all ' +
+          (type === 'error'
+            ? 'bg-rose-50 text-rose-800 border-rose-200'
+            : 'bg-[#263A29] text-white border-[#1A281C]');
+        toastIcon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
+        refreshIcons();
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+          toastEl.classList.remove('flex');
+        }, 3200);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function switchTab(tab) {
+        if (strictClientMode) return;
+        if (tab === 'inquiry') {
+          viewInquiry.classList.remove('hidden');
+          viewStorage.classList.add('hidden');
+          tabInquiry.className =
+            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 bg-[#D95D24] text-white shadow-sm';
+          tabStorage.className =
+            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 text-stone-200 hover:text-white';
+        } else {
+          viewInquiry.classList.add('hidden');
+          viewStorage.classList.remove('hidden');
+          tabStorage.className =
+            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 bg-[#D95D24] text-white shadow-sm';
+          tabInquiry.className =
+            'px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all flex items-center gap-1.5 text-stone-200 hover:text-white';
+          renderStorage();
+        }
+      }
+
+      function updateCounters() {
+        if (strictClientMode) return;
+        leadCountBadge.textContent = String(leads.length);
+        kpiTotal.textContent = String(leads.length);
+        kpiTier1.textContent = String(leads.filter((l) => l.workScale === 'Tier 1').length);
+        kpiTier2.textContent = String(leads.filter((l) => l.workScale === 'Tier 2').length);
+        kpiTier3.textContent = String(leads.filter((l) => l.workScale === 'Tier 3').length);
+      }
+
+      function tierBadgeClass(scale) {
+        if (scale === 'Tier 3') return 'bg-orange-100 text-[#9A3412] border-orange-200';
+        if (scale === 'Tier 2') return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-emerald-100 text-[#263A29] border-emerald-200';
+      }
+
+      function formatDate(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getFilteredLeads() {
+        const query = searchLeads.value.trim().toLowerCase();
+        const scaleVal = filterScale.value;
+        const statusVal = filterStatus.value;
+
+        return leads.filter((lead) => {
+          if (scaleVal !== 'all' && lead.workScale !== scaleVal) return false;
+          if (statusVal !== 'all' && lead.status !== statusVal) return false;
+          if (query) {
+            const haystack = `${lead.email} ${lead.phone} ${lead.workType} ${lead.notes || ''}`.toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderStorage() {
+        if (strictClientMode) return;
+        updateCounters();
+        const filtered = getFilteredLeads();
+        leadsTbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          const rowsHtml = filtered
+            .map((lead) => {
+              const notesHtml = lead.notes
+                ? `<p class="text-xs text-stone-500 mt-0.5 line-clamp-1" title="${escapeHtml(lead.notes)}">${escapeHtml(lead.notes)}</p>`
+                : '';
+              return `
+                <tr class="hover:bg-stone-50/80 transition">
+                  <td class="py-3.5 px-4 align-top">
+                    <div class="font-medium text-stone-900">${escapeHtml(lead.email)}</div>
+                    <div class="text-xs text-stone-500 mt-0.5">${escapeHtml(lead.phone)}</div>
+                  </td>
+                  <td class="py-3.5 px-4 align-top">
+                    <div class="font-medium text-stone-800">${escapeHtml(lead.workType)}</div>
+                    ${notesHtml}
+                  </td>
+                  <td class="py-3.5 px-4 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${tierBadgeClass(lead.workScale)}">
+                      ${escapeHtml(lead.workScale)}
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 align-top whitespace-nowrap">
+                    <select
+                      data-action="status"
+                      data-id="${escapeHtml(lead.id)}"
+                      aria-label="Update status for ${escapeHtml(lead.email)}"
+                      class="text-xs font-medium rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#D95D24]"
+                    >
+                      <option value="New" ${lead.status === 'New' ? 'selected' : ''}>New</option>
+                      <option value="Contacted" ${lead.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
+                      <option value="Qualified" ${lead.status === 'Qualified' ? 'selected' : ''}>Qualified</option>
+                      <option value="Archived" ${lead.status === 'Archived' ? 'selected' : ''}>Archived</option>
+                    </select>
+                  </td>
+                  <td class="py-3.5 px-4 align-top whitespace-nowrap text-xs text-stone-500">
+                    ${escapeHtml(formatDate(lead.createdAt))}
+                  </td>
+                  <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      data-action="delete"
+                      data-id="${escapeHtml(lead.id)}"
+                      class="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
+                      title="Delete lead"
+                      aria-label="Delete lead ${escapeHtml(lead.email)}"
+                    >
+                      <i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+          leadsTbody.innerHTML = rowsHtml;
+        }
+
+        showingCount.textContent = `Showing ${filtered.length} of ${leads.length} lead${leads.length === 1 ? '' : 's'}`;
+        btnClearAll.classList.toggle('hidden', leads.length === 0);
+        refreshIcons();
+      }
+
+      function clearFormErrors() {
+        [errorEmail, errorPhone, errorWorkType, errorCustomWork, errorWorkScale].forEach((el) =>
+          el.classList.add('hidden')
+        );
+      }
+
+      function resetForm() {
+        leadForm.reset();
+        customWorkWrapper.classList.add('hidden');
+        clearFormErrors();
+      }
+
+      function validateForm() {
+        clearFormErrors();
+        let valid = true;
+
+        const emailVal = inputEmail.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(emailVal)) {
+          errorEmail.classList.remove('hidden');
+          valid = false;
+        }
+
+        const phoneVal = inputPhone.value.trim();
+        const digitsOnly = phoneVal.replace(/\D/g, '');
+        if (digitsOnly.length < 7) {
+          errorPhone.classList.remove('hidden');
+          valid = false;
+        }
+
+        let workTypeVal = inputWorkType.value;
+        if (!workTypeVal) {
+          errorWorkType.classList.remove('hidden');
+          valid = false;
+        } else if (workTypeVal === 'Other') {
+          const customVal = inputCustomWork.value.trim();
+          if (!customVal) {
+            errorCustomWork.classList.remove('hidden');
+            valid = false;
+          } else {
+            workTypeVal = customVal;
+          }
+        }
+
+        const selectedScaleEl = leadForm.querySelector('input[name="workScale"]:checked');
+        const workScaleVal = selectedScaleEl ? selectedScaleEl.value : '';
+        if (!workScaleVal) {
+          errorWorkScale.classList.remove('hidden');
+          valid = false;
+        }
+
+        return valid
+          ? {
+              email: emailVal,
+              phone: phoneVal,
+              workType: workTypeVal,
+              workScale: workScaleVal,
+              notes: inputNotes.value.trim()
+            }
+          : null;
+      }
+
+      function buildDefaultShareUrl() {
+        const href = window.location.href;
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          return href.split('#')[0].split('?')[0] + '#/inquiry';
+        }
+        return 'https://kcgconsulting.com/inquiry#/inquiry';
+      }
+
+      function renderQrCode(urlText) {
+        qrcodeContainer.innerHTML = '';
+        if (window.QRCode) {
+          new window.QRCode(qrcodeContainer, {
+            text: urlText || buildDefaultShareUrl(),
+            width: 168,
+            height: 168,
+            colorDark: '#263A29',
+            colorLight: '#FFFFFF',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } else {
+          qrcodeContainer.innerHTML = '<p class="text-xs text-stone-500 p-4">QR generator unavailable offline.</p>';
+        }
+      }
+
+      function openShareModal() {
+        if (!shareUrlInput.value) {
+          shareUrlInput.value = buildDefaultShareUrl();
+        }
+        renderQrCode(shareUrlInput.value.trim());
+        shareModal.classList.remove('hidden');
+        shareModal.classList.add('flex');
+        refreshIcons();
+      }
+
+      function closeShareModal() {
+        shareModal.classList.add('hidden');
+        shareModal.classList.remove('flex');
+      }
+
+      function copyShareLink() {
+        const val = shareUrlInput.value.trim();
+        if (!val) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(
+            () => showToast('Client inquiry link copied!', 'success'),
+            () => fallbackCopy(val)
+          );
+        } else {
+          fallbackCopy(val);
+        }
+      }
+
+      function fallbackCopy(text) {
+        shareUrlInput.select();
+        try {
+          document.execCommand('copy');
+          showToast('Client inquiry link copied!', 'success');
+        } catch (e) {
+          showToast('Select the link and copy manually.', 'error');
+        }
+      }
+
+      function downloadQrPng() {
+        const canvas = qrcodeContainer.querySelector('canvas');
+        const img = qrcodeContainer.querySelector('img');
+        let dataUrl = '';
+        if (canvas) {
+          dataUrl = canvas.toDataURL('image/png');
+        } else if (img && img.src) {
+          dataUrl = img.src;
+        }
+        if (!dataUrl) {
+          showToast('QR image not ready yet.', 'error');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'kcg-consulting-inquiry-qr.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('QR code downloaded!', 'success');
+      }
+
+      function enterPreviewClientMode() {
+        closeShareModal();
+        switchTab('inquiry');
+        ownerNav.classList.add('hidden');
+        previewExitBar.classList.remove('hidden');
+      }
+
+      function exitPreviewClientMode() {
+        ownerNav.classList.remove('hidden');
+        previewExitBar.classList.add('hidden');
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        modalTitle.textContent = title;
+        modalBody.textContent = message;
+        modalConfirm.textContent = confirmLabel;
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmAction = null;
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      }
+
+      function exportCsv() {
+        if (leads.length === 0) {
+          showToast('No leads available to export.', 'error');
+          return;
+        }
+        const headers = ['Email', 'Phone Number', 'Type of Work', 'Scale Tier', 'Status', 'Project Details', 'Logged At'];
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [headers.join(',')].concat(
+          leads.map((l) =>
+            [
+              csvEscape(l.email),
+              csvEscape(l.phone),
+              csvEscape(l.workType),
+              csvEscape(l.workScale),
+              csvEscape(l.status),
+              csvEscape(l.notes || ''),
+              csvEscape(l.createdAt)
+            ].join(',')
+          )
+        );
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `kcg-consulting-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${leads.length} lead${leads.length === 1 ? '' : 's'} to CSV.`, 'success');
+      }
+
+      // Apply strict client-only mode when opened via #/inquiry
+      if (strictClientMode) {
+        ownerNav.remove();
+        viewStorage.remove();
+      }
+
+      // Event Listeners
+      if (!strictClientMode) {
+        tabInquiry.addEventListener('click', () => switchTab('inquiry'));
+        tabStorage.addEventListener('click', () => switchTab('storage'));
+        btnAddFromStorage.addEventListener('click', () => switchTab('inquiry'));
+        btnOpenShare.addEventListener('click', openShareModal);
+        shareModalClose.addEventListener('click', closeShareModal);
+        shareModal.addEventListener('click', (e) => {
+          if (e.target === shareModal) closeShareModal();
+        });
+        shareUrlInput.addEventListener('input', () => renderQrCode(shareUrlInput.value.trim()));
+        btnCopyLink.addEventListener('click', copyShareLink);
+        btnDownloadQr.addEventListener('click', downloadQrPng);
+        btnPreviewClientMode.addEventListener('click', enterPreviewClientMode);
+        btnExitPreview.addEventListener('click', exitPreviewClientMode);
+
+        searchLeads.addEventListener('input', renderStorage);
+        filterScale.addEventListener('change', renderStorage);
+        filterStatus.addEventListener('change', renderStorage);
+
+        leadsTbody.addEventListener('change', (e) => {
+          const target = e.target;
+          if (target && target.dataset.action === 'status') {
+            const leadId = target.dataset.id;
+            const idx = leads.findIndex((l) => l.id === leadId);
+            if (idx !== -1) {
+              leads[idx].status = target.value;
+              saveLeads(leads);
+              showToast(`Updated status to ${target.value}.`, 'success');
+            }
+          }
+        });
+
+        leadsTbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="delete"]');
+          if (!btn) return;
+          const leadId = btn.dataset.id;
+          const lead = leads.find((l) => l.id === leadId);
+          if (!lead) return;
+
+          openConfirmModal(
+            'Delete Lead',
+            `Remove the inquiry from ${lead.email}? This cannot be undone.`,
+            'Delete Lead',
+            () => {
+              leads = leads.filter((l) => l.id !== leadId);
+              saveLeads(leads);
+              renderStorage();
+              showToast('Lead removed from storage.', 'success');
+            }
+          );
+        });
+
+        btnClearAll.addEventListener('click', () => {
+          if (leads.length === 0) return;
+          openConfirmModal(
+            'Clear All Leads',
+            `Delete all ${leads.length} stored lead inquiries? This cannot be undone.`,
+            'Clear All',
+            () => {
+              leads = [];
+              saveLeads(leads);
+              renderStorage();
+              showToast('All stored leads cleared.', 'success');
+            }
+          );
+        });
+
+        btnExportCsv.addEventListener('click', exportCsv);
+
+        modalCancel.addEventListener('click', closeConfirmModal);
+        confirmModal.addEventListener('click', (e) => {
+          if (e.target === confirmModal) closeConfirmModal();
+        });
+        modalConfirm.addEventListener('click', () => {
+          if (typeof pendingConfirmAction === 'function') {
+            pendingConfirmAction();
+          }
+          closeConfirmModal();
+        });
+      }
+
+      inputWorkType.addEventListener('change', () => {
+        if (inputWorkType.value === 'Other') {
+          customWorkWrapper.classList.remove('hidden');
+          inputCustomWork.focus();
+        } else {
+          customWorkWrapper.classList.add('hidden');
+          errorCustomWork.classList.add('hidden');
+        }
+      });
+
+      btnResetForm.addEventListener('click', resetForm);
+
+      leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = validateForm();
+        if (!data) {
+          showToast('Please fix the highlighted fields.', 'error');
+          return;
+        }
+
+        const newLead = {
+          id: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          email: data.email,
+          phone: data.phone,
+          workType: data.workType,
+          workScale: data.workScale,
+          notes: data.notes,
+          status: 'New',
+          createdAt: new Date().toISOString()
+        };
+
+        if (strictClientMode) {
+          appendLeadInClientMode(newLead);
+          clientSubmittedBanner.classList.remove('hidden');
+        } else {
+          leads.unshift(newLead);
+          saveLeads(leads);
+          updateCounters();
+        }
+
+        resetForm();
+        showToast('Inquiry submitted to KCG Consulting!', 'success');
+      });
+
+      // Initialize
+      updateCounters();
+      refreshIcons();
+    })();
+  </script>
+<script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
